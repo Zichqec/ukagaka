@@ -455,7 +455,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Initial dialogue\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
 }
 
 OnCommunicate
@@ -466,13 +466,13 @@ OnCommunicate
 		{
 			res_reference0 = "Beta"
 			
-			"Very interesting\w8\w8\e ConvoA:3"
+			"Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3"
 		}
 		elseif "ConvoA:4" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"That's nice\w8\w8\e ConvoA:5"
+			"The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5"
 		}
 	}
 }
@@ -484,19 +484,19 @@ OnCommunicate
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Initial dialogue\w8\w8\e ConvoA:1
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 }
 
 talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Very interesting\w8\w8\e ConvoA:3
+	Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 }
 
 talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	That's nice\w8\w8\e ConvoA:5
+	The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 }
 </pre></code>
 </div>
@@ -506,7 +506,7 @@ talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Conta
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"Initial dialogue\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
 )
 
 OnCommunicate : $(
@@ -514,12 +514,12 @@ OnCommunicate : $(
 		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "Very interesting\w8\w8\e ConvoA:3";
+			echo "Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "That's nice\w8\w8\e ConvoA:5";
+			echo "The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5";
 		);
 	);
 )
@@ -530,15 +530,15 @@ OnCommunicate : $(
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：Initial dialogue\w8\w8\e ConvoA:1
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 
 ＊Beta「　ConvoA:2
 ＄Value0【タブ】Beta
-：Very interesting\w8\w8\e ConvoA:3
+：Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 
 ＊Beta「　ConvoA:4
 ＄Value0【タブ】Beta
-：That's nice\w8\w8\e ConvoA:5
+：The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 </pre></code>
 </div>
 
@@ -546,16 +546,16 @@ OnCommunicate : $(
 <code><pre>
 $OnTest;
 {$to=Beta}
-Initial dialogue\w8\w8\e ConvoA:1
+The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 
 //Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
 {$to=Beta}
-Very interesting\w8\w8\e ConvoA:3
+Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
 {$to=Beta}
-That's nice\w8\w8\e ConvoA:5
+The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 </pre></code>
 </div>
 </div>
@@ -580,17 +580,17 @@ OnCommunicate
 		{
 			res_reference0 = "Alpha"
 			
-			"Initial response\w8\w8\e ConvoA:2"
+			"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2"
 		}
 		elseif "ConvoA:3" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"Indeed so\w8\w8\e ConvoA:4"
+			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4"
 		}
 		elseif "ConvoA:5" _in_ reference1
 		{
-			"Nice talking with you"
+			"I'll try to make some time soon!"
 		}
 	}
 }
@@ -602,18 +602,18 @@ OnCommunicate
 talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Initial response\w8\w8\e ConvoA:2
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 }
 
 talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Indeed so\w8\w8\e ConvoA:4
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 }
 
 talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
 {
-	Nice talking with you
+	I'll try to make some time soon!
 }
 </pre></code>
 </div>
@@ -625,16 +625,16 @@ OnCommunicate : $(
 		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Initial response\w8\w8\e ConvoA:2";
+			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Indeed so\w8\w8\e ConvoA:4";
+			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
 			
-			echo "Nice talking with you";
+			echo "I'll try to make some time soon!";
 		);
 	);
 )
@@ -645,14 +645,14 @@ OnCommunicate : $(
 <code><pre>
 ＊Alpha「　ConvoA:1
 ＄Value0【タブ】Alpha
-：Initial response\w8\w8\e ConvoA:2
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 
 ＊Alpha「　ConvoA:3
 ＄Value0【タブ】Alpha
-：Indeed so\w8\w8\e ConvoA:4
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 
 ＊Alpha「　ConvoA:5
-：Nice talking with you
+：I'll try to make some time soon!
 </pre></code>
 </div>
 
@@ -660,14 +660,14 @@ OnCommunicate : $(
 <code><pre>
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
 {$to=Alpha}
-Initial response\w8\w8\e ConvoA:2
+Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
 {$to=Alpha}
-Indeed so\w8\w8\e ConvoA:4
+That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
-Nice talking with you
+I'll try to make some time soon!
 </pre></code>
 </div>
 </div>
@@ -1319,7 +1319,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Initial dialogue\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
 }
 
 OnCommunicate
@@ -1332,13 +1332,13 @@ OnCommunicate
 		{
 			res_reference0 = "Beta"
 			
-			"Very interesting\w8\w8\e ConvoA:3"
+			"Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3"
 		}
 		elseif "ConvoA:4" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"That's nice\w8\w8\e ConvoA:5"
+			"The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5"
 		}
 	}
 }
@@ -1356,7 +1356,7 @@ function OnTranslate
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Initial dialogue\w8\w8\e ConvoA:1
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 }
 
 //In this case I've separated OnCommunicate to be able to add the \C\n\n tags without intruding on the talk blocks
@@ -1371,13 +1371,13 @@ function OnCommunicate
 talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Very interesting\w8\w8\e ConvoA:3
+	Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 }
 
 talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	That's nice\w8\w8\e ConvoA:5
+	The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 }
 </pre></code>
 </div>
@@ -1393,7 +1393,7 @@ OnTranslate : $(
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"Initial dialogue\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
 )
 
 OnCommunicate : $(
@@ -1403,12 +1403,12 @@ OnCommunicate : $(
 		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "Very interesting\w8\w8\e ConvoA:3";
+			echo "Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "That's nice\w8\w8\e ConvoA:5";
+			echo "The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5";
 		);
 	);
 )
@@ -1431,15 +1431,15 @@ OnCommunicate : $(
 
 ＊OnTest
 ＄Value0【タブ】Beta
-：Initial dialogue\w8\w8\e ConvoA:1
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 
 ＊Beta「　ConvoA:2
 ＄Value0【タブ】Beta
-：Very interesting\w8\w8\e ConvoA:3
+：Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 
 ＊Beta「　ConvoA:4
 ＄Value0【タブ】Beta
-：That's nice\w8\w8\e ConvoA:5
+：The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 </pre></code>
 </div>
 
@@ -1454,15 +1454,15 @@ $OnTranslate;
 
 $OnTest;
 {$to=Beta}
-Initial dialogue\w8\w8\e ConvoA:1
+The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
 
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}Very interesting\w8\w8\e ConvoA:3
+{$LastScriptWasCommunicate}Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
 
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}That's nice\w8\w8\e ConvoA:5
+{$LastScriptWasCommunicate}The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
 </pre></code>
 </div>
 </div>
@@ -1503,17 +1503,17 @@ OnCommunicate
 		{
 			res_reference0 = "Alpha"
 			
-			"\cInitial response\w8\w8\e ConvoA:2"
+			"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2"
 		}
 		elseif "ConvoA:3" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"Indeed so\w8\w8\e ConvoA:4"
+			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4"
 		}
 		elseif "ConvoA:5" _in_ reference1
 		{
-			"Nice talking with you"
+			"I'll try to make some time soon!"
 		}
 	}
 }
@@ -1540,18 +1540,18 @@ function OnCommunicate
 talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Initial response\w8\w8\e ConvoA:2
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 }
 
 talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Indeed so\w8\w8\e ConvoA:4
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 }
 
 talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
 {
-	Nice talking with you
+	I'll try to make some time soon!
 }
 </pre></code>
 </div>
@@ -1571,16 +1571,16 @@ OnCommunicate : $(
 		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Initial response\w8\w8\e ConvoA:2";
+			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Indeed so\w8\w8\e ConvoA:4";
+			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4";
 		);
 		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
 			
-			echo "Nice talking with you";
+			echo "I'll try to make some time soon!";
 		);
 	);
 )
@@ -1603,14 +1603,14 @@ OnCommunicate : $(
 
 ＊Alpha「　ConvoA:1
 ＄Value0【タブ】Alpha
-：Initial response\w8\w8\e ConvoA:2
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 
 ＊Alpha「　ConvoA:3
 ＄Value0【タブ】Alpha
-：Indeed so\w8\w8\e ConvoA:4
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 
 ＊Alpha「　ConvoA:5
-：Nice talking with you
+：I'll try to make some time soon!
 </pre></code>
 </div>
 
@@ -1625,14 +1625,14 @@ $OnTranslate;
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}Initial response\w8\w8\e ConvoA:2
+{$LastScriptWasCommunicate}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}Indeed so\w8\w8\e ConvoA:4
+{$LastScriptWasCommunicate}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
-{$LastScriptWasCommunicate}Nice talking with you
+{$LastScriptWasCommunicate}I'll try to make some time soon!
 </pre></code>
 </div>
 </div>
@@ -1663,13 +1663,13 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
 }
 
 Commu.Beta.ConvoA : array
 {
-	"Very interesting\w8\w8"
-	"That's nice\w8\w8"
+	"Yeah, not too hot and not too cool.\w8\w8"
+	"The forecast said it should stay nice for a few more days!\w8\w8"
 }
 </pre></code>
 </div>
@@ -1680,17 +1680,17 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
 }
 
 Commu.Beta.ConvoA.0
 {
-	"Very interesting\w8\w8"
+	"Yeah, not too hot and not too cool.\w8\w8"
 }
 
 Commu.Beta.ConvoA.1
 {
-	"That's nice\w8\w8"
+	"The forecast said it should stay nice for a few more days!\w8\w8"
 }
 </pre></code>
 </div>
@@ -1700,17 +1700,17 @@ Commu.Beta.ConvoA.1
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Initial dialogue\w8\w8\e:commuconvo>ConvoA
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA
 }
 
 talk Commu@Beta@ConvoA@0
 {
-	Very interesting\w8\w8
+	Yeah, not too hot and not too cool.\w8\w8
 }
 
 talk Commu@Beta@ConvoA@1
 {
-	That's nice\w8\w8
+	The forecast said it should stay nice for a few more days!\w8\w8
 }
 </pre></code>
 </div>
@@ -1720,11 +1720,11 @@ talk Commu@Beta@ConvoA@1
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
 )
 
-commu.Beta.ConvoA.0 : "Very interesting\w8\w8"
-commu.Beta.ConvoA.1 : "That's nice\w8\w8"
+commu.Beta.ConvoA.0 : "Yeah, not too hot and not too cool.\w8\w8"
+commu.Beta.ConvoA.1 : "The forecast said it should stay nice for a few more days!\w8\w8"
 </pre></code>
 </div>
 
@@ -1732,14 +1732,14 @@ commu.Beta.ConvoA.1 : "That's nice\w8\w8"
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：Initial dialogue\w8\w8\e:commuconvo>ConvoA
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA
 
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
 ＊Commu.Beta.ConvoA.0
-：Very interesting\w8\w8
+：Yeah, not too hot and not too cool.\w8\w8
 
 ＊Commu.Beta.ConvoA.1
-：That's nice\w8\w8
+：The forecast said it should stay nice for a few more days!\w8\w8
 </pre></code>
 </div>
 </div>
@@ -1758,9 +1758,9 @@ commu.Beta.ConvoA.1 : "That's nice\w8\w8"
 <code><pre>
 Commu.Alpha.ConvoA : array
 {
-	"Initial response\w8\w8"
-	"Indeed so\w8\w8"
-	"Nice talking with you"
+	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+	"I'll try to make some time soon!"
 }
 </pre></code>
 </div>
@@ -1769,17 +1769,17 @@ Commu.Alpha.ConvoA : array
 <code><pre>
 Commu.Alpha.ConvoA.0
 {
-	"Initial response\w8\w8"
+	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 }
 
 Commu.Alpha.ConvoA.1
 {
-	"Indeed so\w8\w8"
+	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
 }
 
 Commu.Alpha.ConvoA.2
 {
-	"Nice talking with you"
+	"I'll try to make some time soon!"
 }
 </pre></code>
 </div>
@@ -1788,26 +1788,26 @@ Commu.Alpha.ConvoA.2
 <code><pre>
 talk Commu@Alpha@ConvoA@0
 {
-	Initial response\w8\w8
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 }
 
 talk Commu@Alpha@ConvoA@1
 {
-	Indeed so\w8\w8
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 }
 
 talk Commu@Alpha@ConvoA@2
 {
-	Nice talking with you
+	I'll try to make some time soon!
 }
 </pre></code>
 </div>
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "Initial response\w8\w8"
-commu.Alpha.ConvoA.1 : "Indeed so\w8\w8"
-commu.Alpha.ConvoA.2 : "Nice talking with you"
+commu.Alpha.ConvoA.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+commu.Alpha.ConvoA.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+commu.Alpha.ConvoA.2 : "I'll try to make some time soon!"
 </pre></code>
 </div>
 
@@ -1815,13 +1815,13 @@ commu.Alpha.ConvoA.2 : "Nice talking with you"
 <code><pre>
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
 ＊Commu.Alpha.ConvoA.0
-：Initial response\w8\w8
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 
 ＊Commu.Alpha.ConvoA.1
-：Indeed so\w8\w8
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 
 ＊Commu.Alpha.ConvoA.2
-：Nice talking with you
+：I'll try to make some time soon!
 </pre></code>
 </div>
 </div>
