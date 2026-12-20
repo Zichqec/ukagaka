@@ -455,24 +455,24 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1"
 }
 
 OnCommunicate
 {
 	if reference0 == "Beta"
 	{
-		if "ConvoA:2" _in_ reference1
+		if "NiceWeather:2" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3"
+			"Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3"
 		}
-		elseif "ConvoA:4" _in_ reference1
+		elseif "NiceWeather:4" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5"
+			"The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5"
 		}
 	}
 }
@@ -484,19 +484,19 @@ OnCommunicate
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("NiceWeather:2"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+	Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("NiceWeather:4"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+	The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 }
 </pre></code>
 </div>
@@ -506,20 +506,20 @@ talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Conta
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1"
 )
 
 OnCommunicate : $(
 	if $[ $(Reference 0) == "Beta"] $(
-		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
+		if $[ $(Reference 1) =~ "NiceWeather:2" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3";
+			echo "Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:4" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5";
+			echo "The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5";
 		);
 	);
 )
@@ -530,15 +530,15 @@ OnCommunicate : $(
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
-＊Beta「　ConvoA:2
+＊Beta「　NiceWeather:2
 ＄Value0【タブ】Beta
-：Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+：Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-＊Beta「　ConvoA:4
+＊Beta「　NiceWeather:4
 ＄Value0【タブ】Beta
-：The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+：The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 
@@ -546,16 +546,16 @@ OnCommunicate : $(
 <code><pre>
 $OnTest;
 {$to=Beta}
-The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
 //Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:2")})};
 {$to=Beta}
-Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
 {$to=Beta}
-The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 </div>
@@ -576,19 +576,19 @@ OnCommunicate
 {
 	if reference0 == "Alpha"
 	{
-		if "ConvoA:1" _in_ reference1
+		if "NiceWeather:1" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2"
+			"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2"
 		}
-		elseif "ConvoA:3" _in_ reference1
+		elseif "NiceWeather:3" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4"
+			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4"
 		}
-		elseif "ConvoA:5" _in_ reference1
+		elseif "NiceWeather:5" _in_ reference1
 		{
 			"I'll try to make some time soon!"
 		}
@@ -599,19 +599,19 @@ OnCommunicate
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:1"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:3"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:5"))
 {
 	I'll try to make some time soon!
 }
@@ -622,17 +622,17 @@ talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Cont
 <code><pre>
 OnCommunicate : $(
 	if $[ $(Reference 0) == "Alpha"] $(
-		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
+		if $[ $(Reference 1) =~ "NiceWeather:1" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2";
+			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:3" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4";
+			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:5" ] $(
 			
 			echo "I'll try to make some time soon!";
 		);
@@ -643,30 +643,30 @@ OnCommunicate : $(
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Alpha「　ConvoA:1
+＊Alpha「　NiceWeather:1
 ＄Value0【タブ】Alpha
-：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-＊Alpha「　ConvoA:3
+＊Alpha「　NiceWeather:3
 ＄Value0【タブ】Alpha
-：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-＊Alpha「　ConvoA:5
+＊Alpha「　NiceWeather:5
 ：I'll try to make some time soon!
 </pre></code>
 </div>
 
 <div class="tabcontent Misaka">
 <code><pre>
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:1")})};
 {$to=Alpha}
-Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:3")})};
 {$to=Alpha}
-That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:5")})};
 I'll try to make some time soon!
 </pre></code>
 </div>
@@ -1172,7 +1172,7 @@ $OnTest;
 {$to=Beta}
 Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("GetFoodLater:2")})};
 Ooh, {$reference(2)} sounds great. Let's do it!
 </pre></code>
 </div>
@@ -1256,7 +1256,7 @@ food : tacos, hamburgers, pizza
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Alpha「　ConvoA:1
+＊Alpha「　GetFoodLater:1
 ＄Value0【タブ】Alpha
 ＄Value1【タブ】（food）
 ：Sure! I'm in the mood for （Value1）, how about you?\w8\w8\e GetFoodLater:2 //TODO check if this works lol
@@ -1319,7 +1319,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1"
 }
 
 OnCommunicate
@@ -1328,17 +1328,17 @@ OnCommunicate
 	--
 	if reference0 == "Beta"
 	{
-		if "ConvoA:2" _in_ reference1
+		if "NiceWeather:2" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3"
+			"Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3"
 		}
-		elseif "ConvoA:4" _in_ reference1
+		elseif "NiceWeather:4" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
-			"The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5"
+			"The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5"
 		}
 	}
 }
@@ -1356,7 +1356,7 @@ function OnTranslate
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 }
 
 //In this case I've separated OnCommunicate to be able to add the \C\n\n tags without intruding on the talk blocks
@@ -1368,16 +1368,16 @@ function OnCommunicate
 	return talkstr;
 }
 
-talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
+talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("NiceWeather:2"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+	Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 }
 
-talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
+talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("NiceWeather:4"))
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+	The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 }
 </pre></code>
 </div>
@@ -1393,22 +1393,22 @@ OnTranslate : $(
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1"
 )
 
 OnCommunicate : $(
 	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
 	
 	if $[ $(Reference 0) == "Beta"] $(
-		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
+		if $[ $(Reference 1) =~ "NiceWeather:2" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3";
+			echo "Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:4" ] $(
 			setstr System.Response.Reference0 Beta;
 			
-			echo "The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5";
+			echo "The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5";
 		);
 	);
 )
@@ -1431,15 +1431,15 @@ OnCommunicate : $(
 
 ＊OnTest
 ＄Value0【タブ】Beta
-：The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
-＊Beta「　ConvoA:2
+＊Beta「　NiceWeather:2
 ＄Value0【タブ】Beta
-：Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+：Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-＊Beta「　ConvoA:4
+＊Beta「　NiceWeather:4
 ＄Value0【タブ】Beta
-：The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+：The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 
@@ -1454,15 +1454,15 @@ $OnTranslate;
 
 $OnTest;
 {$to=Beta}
-The weather's been pretty nice lately, hasn't it?\w8\w8\e ConvoA:1
+The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:2")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}Yeah, not too hot and not too cool.\w8\w8\e ConvoA:3
+{$LastScriptWasCommunicate}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}The forecast said it should stay nice for a few more days!\w8\w8\e ConvoA:5
+{$LastScriptWasCommunicate}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 </div>
@@ -1499,19 +1499,19 @@ OnCommunicate
 	--
 	if reference0 == "Alpha"
 	{
-		if "ConvoA:1" _in_ reference1
+		if "NiceWeather:1" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2"
+			"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2"
 		}
-		elseif "ConvoA:3" _in_ reference1
+		elseif "NiceWeather:3" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
-			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4"
+			"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4"
 		}
-		elseif "ConvoA:5" _in_ reference1
+		elseif "NiceWeather:5" _in_ reference1
 		{
 			"I'll try to make some time soon!"
 		}
@@ -1537,19 +1537,19 @@ function OnCommunicate
 	return talkstr;
 }
 
-talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:1"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 }
 
-talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:3"))
 {
 	%{Shiori.ResponseReference.Add("Alpha")}
-	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 }
 
-talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("NiceWeather:5"))
 {
 	I'll try to make some time soon!
 }
@@ -1568,17 +1568,17 @@ OnCommunicate : $(
 	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
 	
 	if $[ $(Reference 0) == "Alpha"] $(
-		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
+		if $[ $(Reference 1) =~ "NiceWeather:1" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2";
+			echo "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:3" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
-			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4";
+			echo "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4";
 		);
-		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
+		else if $[ $(Reference 1) =~ "NiceWeather:5" ] $(
 			
 			echo "I'll try to make some time soon!";
 		);
@@ -1601,15 +1601,15 @@ OnCommunicate : $(
 ≫「　（R1）
 ＞COMMUNICATE該当なし
 
-＊Alpha「　ConvoA:1
+＊Alpha「　NiceWeather:1
 ＄Value0【タブ】Alpha
-：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-＊Alpha「　ConvoA:3
+＊Alpha「　NiceWeather:3
 ＄Value0【タブ】Alpha
-：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-＊Alpha「　ConvoA:5
+＊Alpha「　NiceWeather:5
 ：I'll try to make some time soon!
 </pre></code>
 </div>
@@ -1623,15 +1623,15 @@ $OnTranslate; {$if ({$reference(1)}==communicate)};
 $OnTranslate;
 {$LastScriptWasCommunicate=""}
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:1")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e ConvoA:2
+{$LastScriptWasCommunicate}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:3")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e ConvoA:4
+{$LastScriptWasCommunicate}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:5")})};
 {$LastScriptWasCommunicate}I'll try to make some time soon!
 </pre></code>
 </div>
@@ -1663,10 +1663,10 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.NiceWeather : array
 {
 	"Yeah, not too hot and not too cool.\w8\w8"
 	"The forecast said it should stay nice for a few more days!\w8\w8"
@@ -1680,15 +1680,15 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.NiceWeather.0
 {
 	"Yeah, not too hot and not too cool.\w8\w8"
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.NiceWeather.1
 {
 	"The forecast said it should stay nice for a few more days!\w8\w8"
 }
@@ -1700,15 +1700,15 @@ Commu.Beta.ConvoA.1
 talk OnTest
 {
 	%{Shiori.ResponseReference.Add("Beta")}
-	The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA
+	The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
 }
 
-talk Commu@Beta@ConvoA@0
+talk Commu@Beta@NiceWeather@0
 {
 	Yeah, not too hot and not too cool.\w8\w8
 }
 
-talk Commu@Beta@ConvoA@1
+talk Commu@Beta@NiceWeather@1
 {
 	The forecast said it should stay nice for a few more days!\w8\w8
 }
@@ -1720,11 +1720,11 @@ talk Commu@Beta@ConvoA@1
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
 )
 
-commu.Beta.ConvoA.0 : "Yeah, not too hot and not too cool.\w8\w8"
-commu.Beta.ConvoA.1 : "The forecast said it should stay nice for a few more days!\w8\w8"
+commu.Beta.NiceWeather.0 : "Yeah, not too hot and not too cool.\w8\w8"
+commu.Beta.NiceWeather.1 : "The forecast said it should stay nice for a few more days!\w8\w8"
 </pre></code>
 </div>
 
@@ -1732,13 +1732,13 @@ commu.Beta.ConvoA.1 : "The forecast said it should stay nice for a few more days
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>ConvoA
+：The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
 
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
-＊Commu.Beta.ConvoA.0
+＊Commu.Beta.NiceWeather.0
 ：Yeah, not too hot and not too cool.\w8\w8
 
-＊Commu.Beta.ConvoA.1
+＊Commu.Beta.NiceWeather.1
 ：The forecast said it should stay nice for a few more days!\w8\w8
 </pre></code>
 </div>
@@ -1756,7 +1756,7 @@ commu.Beta.ConvoA.1 : "The forecast said it should stay nice for a few more days
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.NiceWeather : array
 {
 	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
@@ -1767,17 +1767,17 @@ Commu.Alpha.ConvoA : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.NiceWeather.0
 {
 	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.NiceWeather.1
 {
 	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
 }
 
-Commu.Alpha.ConvoA.2
+Commu.Alpha.NiceWeather.2
 {
 	"I'll try to make some time soon!"
 }
@@ -1786,17 +1786,17 @@ Commu.Alpha.ConvoA.2
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@NiceWeather@0
 {
 	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@1
+talk Commu@Alpha@NiceWeather@1
 {
 	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@2
+talk Commu@Alpha@NiceWeather@2
 {
 	I'll try to make some time soon!
 }
@@ -1805,22 +1805,22 @@ talk Commu@Alpha@ConvoA@2
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
-commu.Alpha.ConvoA.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
-commu.Alpha.ConvoA.2 : "I'll try to make some time soon!"
+commu.Alpha.NiceWeather.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+commu.Alpha.NiceWeather.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.NiceWeather.0
 ：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.NiceWeather.1
 ：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 
-＊Commu.Alpha.ConvoA.2
+＊Commu.Alpha.NiceWeather.2
 ：I'll try to make some time soon!
 </pre></code>
 </div>
@@ -1896,10 +1896,10 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup. \e:commuconvo>ConvoA"
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup. \e:commuconvo>CoffeeOpinions"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.CoffeeOpinions : array
 {
 	"Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it? "
 	"The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day. "
@@ -1915,25 +1915,25 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>ConvoA"
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.CoffeeOpinions.0
 {
 	"Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?"
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.CoffeeOpinions.1
 {
 	"The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day."
 }
 
-Commu.Beta.ConvoA.2
+Commu.Beta.CoffeeOpinions.2
 {
 	"Harder with caffeine!"
 }
 
-Commu.Beta.ConvoA.3
+Commu.Beta.CoffeeOpinions.3
 {
 	"Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~"
 }
@@ -1946,25 +1946,25 @@ talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
 	
-	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
 }
 
-talk Commu@Beta@ConvoA@0
+talk Commu@Beta@CoffeeOpinions@0
 {
 	Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8
 }
 
-talk Commu@Beta@ConvoA@1
+talk Commu@Beta@CoffeeOpinions@1
 {
 	The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8
 }
 
-talk Commu@Beta@ConvoA@2
+talk Commu@Beta@CoffeeOpinions@2
 {
 	Harder with caffeine!\w8\w8
 }
 
-talk Commu@Beta@ConvoA@3
+talk Commu@Beta@CoffeeOpinions@3
 {
 	Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8
 }
@@ -1976,13 +1976,13 @@ talk Commu@Beta@ConvoA@3
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
 )
 
-commu.Beta.ConvoA.0 : "Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8"
-commu.Beta.ConvoA.1 : "The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8"
-commu.Beta.ConvoA.2 : "Harder with caffeine!\w8\w8"
-commu.Beta.ConvoA.3 : "Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8"
+commu.Beta.CoffeeOpinions.0 : "Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8"
+commu.Beta.CoffeeOpinions.1 : "The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8"
+commu.Beta.CoffeeOpinions.2 : "Harder with caffeine!\w8\w8"
+commu.Beta.CoffeeOpinions.3 : "Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8"
 </pre></code>
 </div>
 
@@ -1990,18 +1990,18 @@ commu.Beta.ConvoA.3 : "Fine. While they're busy drinking mild poison, I'll be dr
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+：The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
 
-＊Commu.Beta.ConvoA.0
+＊Commu.Beta.CoffeeOpinions.0
 ：Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8
 
-＊Commu.Beta.ConvoA.1
+＊Commu.Beta.CoffeeOpinions.1
 ：The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8
 
-＊Commu.Beta.ConvoA.2
+＊Commu.Beta.CoffeeOpinions.2
 ：Harder with caffeine!\w8\w8
 
-＊Commu.Beta.ConvoA.3
+＊Commu.Beta.CoffeeOpinions.3
 ：Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8
 </pre></code>
 </div>
@@ -2019,7 +2019,7 @@ commu.Beta.ConvoA.3 : "Fine. While they're busy drinking mild poison, I'll be dr
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.CoffeeOpinions : array
 {
 	"\cWow. That is a bold opinion. And objectively wrong."
 	"Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice."
@@ -2032,27 +2032,27 @@ Commu.Alpha.ConvoA : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.CoffeeOpinions.0
 {
 	"\cWow. That is a bold opinion. And objectively wrong."
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.CoffeeOpinions.1
 {
 	"Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice."
 }
 
-Commu.Alpha.ConvoA.2
+Commu.Alpha.CoffeeOpinions.2
 {
 	"That's hard for some people."
 }
 
-Commu.Alpha.ConvoA.3
+Commu.Alpha.CoffeeOpinions.3
 {
 	"Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee."
 }
 
-Commu.Alpha.ConvoA.4
+Commu.Alpha.CoffeeOpinions.4
 {
 	"... You cannot be serious."
 }
@@ -2061,27 +2061,27 @@ Commu.Alpha.ConvoA.4
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@CoffeeOpinions@0
 {
 	\cWow. That is a bold opinion. And objectively wrong.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@1
+talk Commu@Alpha@CoffeeOpinions@1
 {
 	Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice. \w8\w8
 }
 
-talk Commu@Alpha@ConvoA@2
+talk Commu@Alpha@CoffeeOpinions@2
 {
 	That's hard for some people. \w8\w8
 }
 
-talk Commu@Alpha@ConvoA@3
+talk Commu@Alpha@CoffeeOpinions@3
 {
 	Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee. \w8\w8
 }
 
-talk Commu@Alpha@ConvoA@4
+talk Commu@Alpha@CoffeeOpinions@4
 {
 	... You cannot be serious.
 }
@@ -2090,29 +2090,29 @@ talk Commu@Alpha@ConvoA@4
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "\cWow. That is a bold opinion. And objectively wrong.\w8\w8"
-commu.Alpha.ConvoA.1 : "Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice.\w8\w8"
-commu.Alpha.ConvoA.2 : "That's hard for some people.\w8\w8"
-commu.Alpha.ConvoA.3 : "Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee.\w8\w8"
-commu.Alpha.ConvoA.4 : "... You cannot be serious."
+commu.Alpha.CoffeeOpinions.0 : "\cWow. That is a bold opinion. And objectively wrong.\w8\w8"
+commu.Alpha.CoffeeOpinions.1 : "Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice.\w8\w8"
+commu.Alpha.CoffeeOpinions.2 : "That's hard for some people.\w8\w8"
+commu.Alpha.CoffeeOpinions.3 : "Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee.\w8\w8"
+commu.Alpha.CoffeeOpinions.4 : "... You cannot be serious."
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.CoffeeOpinions.0
 ：\cWow. That is a bold opinion. And objectively wrong.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.CoffeeOpinions.1
 ：Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice.\w8\w8
 
-＊Commu.Alpha.ConvoA.2
+＊Commu.Alpha.CoffeeOpinions.2
 ：That's hard for some people.\w8\w8
 
-＊Commu.Alpha.ConvoA.3
+＊Commu.Alpha.CoffeeOpinions.3
 ：Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee.\w8\w8
 
-＊Commu.Alpha.ConvoA.4
+＊Commu.Alpha.CoffeeOpinions.4
 ：... You cannot be serious.
 </pre></code>
 </div>
@@ -2259,7 +2259,7 @@ food
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@GetFoodLater@0
 {
 	%{
 		local pick = food();
@@ -2281,7 +2281,7 @@ function food
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : (
+commu.Alpha.GetFoodLater.0 : (
 	$(setstr @food ${food})
 	$(setstr System.Response.Reference1 ${@food})
 	
@@ -2294,7 +2294,7 @@ food : tacos, hamburgers, pizza
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.GetFoodLater.0
 ＄Value1【タブ】（food）
 ：Sure! I'm in the mood for （Value1）, how about you?\w8\w8 //TODO check later lol, as above
 
@@ -2328,7 +2328,7 @@ OnTest
 	res_reference1 = patterned
 	res_reference2 = sibling
 	
-	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>ConvoA"
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>WrappingPaper"
 }
 
 patterned
@@ -2348,7 +2348,7 @@ sibling
 	"father"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.WrappingPaper : array
 {
 	"Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the %(_argv[1]) kind."
 	"That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!"
@@ -2365,7 +2365,7 @@ OnTest
 	res_reference1 = patterned
 	res_reference2 = sibling
 	
-	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>ConvoA"
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>WrappingPaper"
 }
 
 patterned
@@ -2385,17 +2385,17 @@ sibling
 	"father"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.WrappingPaper.0
 {
 	"Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the %(_argv[1]) kind."
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.WrappingPaper.1
 {
 	"That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!"
 }
 
-Commu.Beta.ConvoA.2
+Commu.Beta.WrappingPaper.2
 {
 	"My %(_argv[2]) will have to make do with glittery wrapping paper instead..."
 }
@@ -2415,7 +2415,7 @@ talk OnTest
 		Shiori.ResponseReference.Add(lsibling);
 	}
 	
-	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my %(lsibling)?\w8\w8\e:commuconvo>ConvoA
+	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my %(lsibling)?\w8\w8\e:commuconvo>WrappingPaper
 }
 
 function patterned
@@ -2439,17 +2439,17 @@ function sibling
 	]);
 }
 
-talk Commu@Beta@ConvoA@0(arg)
+talk Commu@Beta@WrappingPaper@0(arg)
 {
 	Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the {arg[1]} kind.\w8\w8
 }
 
-talk Commu@Beta@ConvoA@1(arg)
+talk Commu@Beta@WrappingPaper@1(arg)
 {
 	That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8
 }
 
-talk Commu@Beta@ConvoA@2(arg)
+talk Commu@Beta@WrappingPaper@2(arg)
 {
 	My {arg[2]} will have to make do with glittery wrapping paper instead...
 }
@@ -2465,15 +2465,15 @@ OnTest : (
 	$(setstr System.Response.Reference1 ${@patterned})
 	$(setstr System.Response.Reference2 ${@sibling})
 	
-	Hey, remember how I said I wanted to get "${@patterned}" wrapping paper for that gift I'm giving my ${@sibling}?\w8\w8\e:commuconvo>ConvoA
+	Hey, remember how I said I wanted to get "${@patterned}" wrapping paper for that gift I'm giving my ${@sibling}?\w8\w8\e:commuconvo>WrappingPaper
 )
 
 patterned : stripey, "polka dot", plaid, checkered
 sibling : sibling, sister, brother, mother, father
 
-commu.Beta.ConvoA.0 : "Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the "${CC.arg1}" kind.\w8\w8"
-commu.Beta.ConvoA.1 : "That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8"
-commu.Beta.ConvoA.2 : "My "${CC.arg2}" will have to make do with glittery wrapping paper instead..."
+commu.Beta.WrappingPaper.0 : "Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the "${CC.arg1}" kind.\w8\w8"
+commu.Beta.WrappingPaper.1 : "That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8"
+commu.Beta.WrappingPaper.2 : "My "${CC.arg2}" will have to make do with glittery wrapping paper instead..."
 </pre></code>
 </div>
 
@@ -2483,7 +2483,7 @@ commu.Beta.ConvoA.2 : "My "${CC.arg2}" will have to make do with glittery wrappi
 ＄Value0【タブ】Beta
 ＄Value1【タブ】（patterned）
 ＄Value2【タブ】（sibling）
-：Hey, remember how I said I wanted to get （Value1） wrapping paper for that gift I'm giving my （Value2）?\w8\w8\e:commuconvo>ConvoA
+：Hey, remember how I said I wanted to get （Value1） wrapping paper for that gift I'm giving my （Value2）?\w8\w8\e:commuconvo>WrappingPaper
 
 ＠patterned
 stripey
@@ -2498,13 +2498,13 @@ brother
 mother
 father
 
-＊Commu.Beta.ConvoA.0
+＊Commu.Beta.WrappingPaper.0
 ：Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the （Ａ１） kind.\w8\w8
 
-＊Commu.Beta.ConvoA.1
+＊Commu.Beta.WrappingPaper.1
 ：That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8
 
-＊Commu.Beta.ConvoA.2
+＊Commu.Beta.WrappingPaper.2
 ：My （Ａ２） will have to make do with glittery wrapping paper instead...
 </pre></code>
 </div>
@@ -2522,7 +2522,7 @@ father
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.WrappingPaper : array
 {
 	"\cYeah, it's all you talked about last time."
 	"Huh. I guess %(_argv[1]) wrapping paper must be in style this year?"
@@ -2533,17 +2533,17 @@ Commu.Alpha.ConvoA : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.WrappingPaper.0
 {
 	"\cYeah, it's all you talked about last time."
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.WrappingPaper.1
 {
 	"Huh. I guess %(_argv[1]) wrapping paper must be in style this year?"
 }
 
-Commu.Alpha.ConvoA.2
+Commu.Alpha.WrappingPaper.2
 {
 	"Yikes, %(_argv[1]) scalpers!? What's the world coming to?"
 }
@@ -2552,17 +2552,17 @@ Commu.Alpha.ConvoA.2
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0(arg)
+talk Commu@Alpha@WrappingPaper@0(arg)
 {
 	\cYeah, it's all you talked about last time.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@1(arg)
+talk Commu@Alpha@WrappingPaper@1(arg)
 {
 	Huh. I guess {arg[1]} wrapping paper must be in style this year?\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@2(arg)
+talk Commu@Alpha@WrappingPaper@2(arg)
 {
 	Yikes, {arg[1]} scalpers!? What's the world coming to?
 }
@@ -2571,21 +2571,21 @@ talk Commu@Alpha@ConvoA@2(arg)
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "\cYeah, it's all you talked about last time.\w8\w8"
-commu.Alpha.ConvoA.1 : "Huh. I guess "${CC.arg1}" wrapping paper must be in style this year?\w8\w8"
-commu.Alpha.ConvoA.2 : "Yikes, "${CC.arg1}" scalpers!? What's the world coming to?\w8\w8"
+commu.Alpha.WrappingPaper.0 : "\cYeah, it's all you talked about last time.\w8\w8"
+commu.Alpha.WrappingPaper.1 : "Huh. I guess "${CC.arg1}" wrapping paper must be in style this year?\w8\w8"
+commu.Alpha.WrappingPaper.2 : "Yikes, "${CC.arg1}" scalpers!? What's the world coming to?\w8\w8"
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.WrappingPaper.0
 ：\cYeah, it's all you talked about last time.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.WrappingPaper.1
 ：Huh. I guess （Ａ１） wrapping paper must be in style this year?\w8\w8
 
-＊Commu.Alpha.ConvoA.2
+＊Commu.Alpha.WrappingPaper.2
 ：Yikes, （Ａ１） scalpers!? What's the world coming to?\w8\w8
 </pre></code>
 </div>
@@ -2630,7 +2630,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2640,7 +2640,7 @@ groceryshopping
 	"rake leaves"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.DoSomethingFun : array
 {
 	"I was thinking we could do something"
 	if _argv[0] == 1; res_reference1 = groceryshopping
@@ -2652,7 +2652,7 @@ Commu.Beta.ConvoA : array
 
 <p>Beta:</p>
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.DoSomethingFun : array
 {
 	"\cNot really, why?"
 	"Such as?"
@@ -2670,7 +2670,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = groceryshopping
 	
-	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2680,7 +2680,7 @@ groceryshopping
 	"rake leaves"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.DoSomethingFun : array
 {
 	"I was thinking we could do something fun~"
 	"We could go %(res_reference1)!"
@@ -2691,7 +2691,7 @@ Commu.Beta.ConvoA : array
 
 <p>Beta:</p>
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.DoSomethingFun : array
 {
 	"\cNot really, why?"
 	"Such as?"
@@ -2712,7 +2712,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2722,24 +2722,24 @@ groceryshopping
 	"rake leaves"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.DoSomethingFun.0
 {
 	"I was thinking we could do something fun~"
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.DoSomethingFun.1
 {
 	res_reference1 = groceryshopping
 	
 	"We could go %(res_reference1)!"
 }
 
-Commu.Beta.ConvoA.2
+Commu.Beta.DoSomethingFun.2
 {
 	"Yeah, but it's way more boring that way."
 }
 
-Commu.Beta.ConvoA.3
+Commu.Beta.DoSomethingFun.3
 {
 	"Aw, c'mon!"
 }
@@ -2747,22 +2747,22 @@ Commu.Beta.ConvoA.3
 
 <p>Beta:</p>
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.DoSomethingFun.0
 {
 	"\cNot really, why?"
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.DoSomethingFun.1
 {
 	"Such as?"
 }
 
-Commu.Alpha.ConvoA.2
+Commu.Alpha.DoSomethingFun.2
 {
 	"Oh... can't you go %(_argv[1]) yourself?"
 }
 
-Commu.Alpha.ConvoA.3
+Commu.Alpha.DoSomethingFun.3
 {
 	"Uh huh... actually, I just remembered I have another commitment tomorrow, so you're on your own. Sorry."
 }
@@ -2780,7 +2780,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2790,7 +2790,7 @@ groceryshopping
 	"rake leaves"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.DoSomethingFun : array
 {
 	"I was thinking we could do something fun~"
 	"" //Dummy entry, this is array index 1
@@ -2799,7 +2799,7 @@ Commu.Beta.ConvoA : array
 }
 
 //This gets the number 1 because it is overriding array index 1
-Commu.Beta.ConvoA.1
+Commu.Beta.DoSomethingFun.1
 {
 	res_reference1 = groceryshopping
 	
@@ -2809,7 +2809,7 @@ Commu.Beta.ConvoA.1
 
 <p>Beta:</p>
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.DoSomethingFun : array
 {
 	"\cNot really, why?"
 	"Such as?"
@@ -2828,10 +2828,10 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>ConvoA"
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.NiceWeather : array
 {
 	"Yeah, not too hot and not too cool."
 	"The forecast said it should stay nice for a few more days!"
@@ -2840,14 +2840,14 @@ Commu.Beta.ConvoA : array
 
 <p>Beta:</p>
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.NiceWeather : array
 {
 	"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it."
 	"That does sound nice, I'll have to see if I can pry myself away from my work."
 	"I'll try to make some time soon!"
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.NiceWeather.1
 {
 	"Some other dialogue"
 }
@@ -2878,7 +2878,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = food
 	
-	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>ConvoA"
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>FoodOrBookClub"
 }
 
 food
@@ -2889,13 +2889,13 @@ food
 	"tacos"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.FoodOrBookClub : array
 {
 	"Success!"
 	"You'll see~"
 }
 
-Commu.Beta.ConvoABranch : array
+Commu.Beta.FoodOrBookClubBranch : array
 {
 	"Oh oops, I forgot about your book club! ... Are you sure they wouldn't want %(_argv[0]) too? I could send you with plenty of extra~"
 }
@@ -2909,7 +2909,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = food
 	
-	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>ConvoA"
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>FoodOrBookClub"
 }
 
 food
@@ -2920,17 +2920,17 @@ food
 	"tacos"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.FoodOrBookClub.0
 {
 	"Success!"
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.FoodOrBookClub.1
 {
 	"You'll see~"
 }
 
-Commu.Beta.ConvoABranch.0
+Commu.Beta.FoodOrBookClubBranch.0
 {
 	"Oh oops, I forgot about your book club! ... Are you sure they wouldn't want %(_argv[1]) too? I could send you with plenty of extra~"
 }
@@ -2947,7 +2947,7 @@ talk OnTest
 		Shiori.ResponseReference.Add(lfood);
 	}
 	
-	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\w8\w8\e:commuconvo>ConvoA
+	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\w8\w8\e:commuconvo>FoodOrBookClub
 }
 
 function food
@@ -2960,17 +2960,17 @@ function food
 	]);
 }
 
-talk Commu@Beta@ConvoABranch@0(arg)
+talk Commu@Beta@FoodOrBookClubBranch@0(arg)
 {
 	Oh oops, I forgot about your book club! ... Are you sure they wouldn't want {arg[1]} too? I could send you with plenty of extra~\w8\w8
 }
 
-talk Commu@Beta@ConvoA@0
+talk Commu@Beta@FoodOrBookClub@0
 {
 	Success!\w8\w8
 }
 
-talk Commu@Beta@ConvoA@1
+talk Commu@Beta@FoodOrBookClub@1
 {
 	You'll see~
 }
@@ -2984,15 +2984,15 @@ OnTest : (
 	$(setstr @food ${food})
 	$(setstr System.Response.Reference1 ${@food})
 	
-	Hey, wanna go get something to eat after this? I'm in the mood for "${@food}".\w8\w8\e:commuconvo>ConvoA
+	Hey, wanna go get something to eat after this? I'm in the mood for "${@food}".\w8\w8\e:commuconvo>FoodOrBookClub
 )
 
 food : pizza, burgers, sushi, tacos
 
-commu.Beta.ConvoA.0 : "Success!\w8\w8"
-commu.Beta.ConvoA.1 : "You'll see~"
+commu.Beta.FoodOrBookClub.0 : "Success!\w8\w8"
+commu.Beta.FoodOrBookClub.1 : "You'll see~"
 
-commu.Beta.ConvoABranch.0 : "Oh oops, I forgot about your book club! ... Are you sure they wouldn't want "${CC.arg1}" too? I could send you with plenty of extra~\w8\w8"
+commu.Beta.FoodOrBookClubBranch.0 : "Oh oops, I forgot about your book club! ... Are you sure they wouldn't want "${CC.arg1}" too? I could send you with plenty of extra~\w8\w8"
 </pre></code>
 </div>
 
@@ -3001,7 +3001,7 @@ commu.Beta.ConvoABranch.0 : "Oh oops, I forgot about your book club! ... Are you
 ＊OnTest
 ＄Value0【タブ】Beta
 ＄Value1【タブ】（food）
-：Hey, wanna go get something to eat after this? I'm in the mood for （Value1）.\w8\w8\e:commuconvo>ConvoA
+：Hey, wanna go get something to eat after this? I'm in the mood for （Value1）.\w8\w8\e:commuconvo>FoodOrBookClub
 
 ＠food
 pizza
@@ -3009,13 +3009,13 @@ burgers
 sushi
 tacos
 
-＊Commu.Beta.ConvoA.0
+＊Commu.Beta.FoodOrBookClub.0
 ：Success!\w8\w8
 
-＊Commu.Beta.ConvoA.1
+＊Commu.Beta.FoodOrBookClub.1
 ：You'll see~
 
-＊Commu.Beta.ConvoABranch.0
+＊Commu.Beta.FoodOrBookClubBranch.0
 ：Oh oops, I forgot about your book club! ... Are you sure they wouldn't want （Ａ１） too? I could send you with plenty of extra~\w8\w8
 </pre></code>
 </div>
@@ -3033,11 +3033,11 @@ tacos
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.FoodOrBookClub : array
 {
 	if weekday == 4
 	{
-		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>ConvoABranch"
+		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>FoodOrBookClubBranch"
 	}
 	else
 	{
@@ -3046,7 +3046,7 @@ Commu.Alpha.ConvoA : array
 	"What's that all about? We're getting \f[italic,1]good\f[italic,default] %(_argv[1]), right?"
 }
 
-Commu.Alpha.ConvoABranch : array
+Commu.Alpha.FoodOrBookClubBranch : array
 {
 	"Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
 }
@@ -3055,11 +3055,11 @@ Commu.Alpha.ConvoABranch : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.FoodOrBookClub.0
 {
 	if weekday == 4
 	{
-		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>ConvoABranch"
+		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>FoodOrBookClubBranch"
 	}
 	else
 	{
@@ -3067,12 +3067,12 @@ Commu.Alpha.ConvoA.0
 	}
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.FoodOrBookClub.1
 {
 	"What's that all about? We're getting \f[italic,1]good\f[italic,default] %(_argv[1]), right?"
 }
 
-Commu.Alpha.ConvoABranch.0
+Commu.Alpha.FoodOrBookClubBranch.0
 {
 	"Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
 }
@@ -3081,18 +3081,18 @@ Commu.Alpha.ConvoABranch.0
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FoodOrBookClub@0
 {
-	>ConvoAThursday : Time.GetNowDayOfWeek() == 4;
-	>ConvoAOtherDay
+	>FoodOrBookClubThursday : Time.GetNowDayOfWeek() == 4;
+	>FoodOrBookClubOtherDay
 }
 
-talk ConvoAThursday
+talk FoodOrBookClubThursday
 {
-	\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch
+	\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch
 }
 
-talk Commu@Alpha@ConvoABranch@0
+talk Commu@Alpha@FoodOrBookClubBranch@0
 {
 	Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though.
 }
@@ -3101,34 +3101,34 @@ talk Commu@Alpha@ConvoABranch@0
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : $(
-	if $[$(date %w) == 4] "\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch"
+commu.Alpha.FoodOrBookClub.0 : $(
+	if $[$(date %w) == 4] "\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch"
 	else "\cSure, why not?\w8\w8"
 )
 
-commu.Alpha.ConvoA.1 : "What's that all about? We're getting \f[italic,1]good\f[italic,default] "${CC.arg1}", right?\w8\w8"
+commu.Alpha.FoodOrBookClub.1 : "What's that all about? We're getting \f[italic,1]good\f[italic,default] "${CC.arg1}", right?\w8\w8"
 
-commu.Alpha.ConvoABranch.0 : "Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
+commu.Alpha.FoodOrBookClubBranch.0 : "Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.FoodOrBookClub.0
 ＃TODO this absolutely has to be tested lol
-＞ConvoAThursday【タブ】（現在曜日）＝＝木
-＞ConvoAOtherDay
+＞FoodOrBookClubThursday【タブ】（現在曜日）＝＝木
+＞FoodOrBookClubOtherDay
 
-＊ConvoAThursday
-：\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch
+＊FoodOrBookClubThursday
+：\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch
 
-＊Commu.Alpha.ConvoABranch.0
+＊Commu.Alpha.FoodOrBookClubBranch.0
 ：Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though.
 
-＊ConvoAOtherDay
+＊FoodOrBookClubOtherDay
 ：\cSure, why not?\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.FoodOrBookClub.1
 What's that all about? We're getting \f[italic,1]good\f[italic,default] （Ａ１）, right?\w8\w8
 </pre></code>
 </div>
@@ -3152,31 +3152,31 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>ConvoA"
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling"
 }
 
-Commu.Beta.ConvoA : array
+Commu.Beta.FortuneTelling : array
 {
 	"But I got a better fortune teller this time, I swear!"
 	"Aw..."
 }
 
-Commu.Beta.ConvoABlue : array
+Commu.Beta.FortuneTellingBlue : array
 {
 	"Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!"
 }
 
-Commu.Beta.ConvoARed : array
+Commu.Beta.FortuneTellingRed : array
 {
 	"Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position."
 }
 
-Commu.Beta.ConvoAGreen : array
+Commu.Beta.FortuneTellingGreen : array
 {
 	"Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself."
 }
 
-Commu.Beta.ConvoAYellow : array
+Commu.Beta.FortuneTellingYellow : array
 {
 	"A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious."
 }
@@ -3189,35 +3189,35 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>ConvoA"
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling"
 }
 
-Commu.Beta.ConvoA.0
+Commu.Beta.FortuneTelling.0
 {
 	"But I got a better fortune teller this time, I swear!"
 }
 
-Commu.Beta.ConvoA.1
+Commu.Beta.FortuneTelling.1
 {
 	"Aw..."
 }
 
-Commu.Beta.ConvoABlue.0
+Commu.Beta.FortuneTellingBlue.0
 {
 	"Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!"
 }
 
-Commu.Beta.ConvoARed.0
+Commu.Beta.FortuneTellingRed.0
 {
 	"Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position."
 }
 
-Commu.Beta.ConvoAGreen.0
+Commu.Beta.FortuneTellingGreen.0
 {
 	"Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself."
 }
 
-Commu.Beta.ConvoAYellow.0
+Commu.Beta.FortuneTellingYellow.0
 {
 	"A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious."
 }
@@ -3230,35 +3230,35 @@ talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
 	
-	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
 }
 
-talk Commu@Beta@ConvoA@0
+talk Commu@Beta@FortuneTelling@0
 {
 	But I got a better fortune teller this time, I swear!\w8\w8
 }
 
-talk Commu@Beta@ConvoA@1
+talk Commu@Beta@FortuneTelling@1
 {
 	Aw...
 }
 
-talk Commu@Beta@ConvoABlue@0
+talk Commu@Beta@FortuneTellingBlue@0
 {
 	Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8
 }
 
-talk Commu@Beta@ConvoARed@0
+talk Commu@Beta@FortuneTellingRed@0
 {
 	Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8
 }
 
-talk Commu@Beta@ConvoAGreen@0
+talk Commu@Beta@FortuneTellingGreen@0
 {
 	Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8
 }
 
-talk Commu@Beta@ConvoAYellow@0
+talk Commu@Beta@FortuneTellingYellow@0
 {
 	A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8
 }
@@ -3270,16 +3270,16 @@ talk Commu@Beta@ConvoAYellow@0
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
 )
 
-commu.Beta.ConvoA.0 : "But I got a better fortune teller this time, I swear!\w8\w8"
-commu.Beta.ConvoA.1 : "Aw..."
+commu.Beta.FortuneTelling.0 : "But I got a better fortune teller this time, I swear!\w8\w8"
+commu.Beta.FortuneTelling.1 : "Aw..."
 
-commu.Beta.ConvoABlue.0 : "Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8"
-commu.Beta.ConvoARed.0 : "Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8"
-commu.Beta.ConvoAGreen.0 : "Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8"
-commu.Beta.ConvoAYellow.0 : "A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8"
+commu.Beta.FortuneTellingBlue.0 : "Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8"
+commu.Beta.FortuneTellingRed.0 : "Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8"
+commu.Beta.FortuneTellingGreen.0 : "Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8"
+commu.Beta.FortuneTellingYellow.0 : "A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8"
 </pre></code>
 </div>
 
@@ -3287,24 +3287,24 @@ commu.Beta.ConvoAYellow.0 : "A good choice nonetheless, associated with good for
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+：Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
 
-＊Commu.Beta.ConvoA.0
+＊Commu.Beta.FortuneTelling.0
 ：But I got a better fortune teller this time, I swear!\w8\w8
 
-＊Commu.Beta.ConvoA.1
+＊Commu.Beta.FortuneTelling.1
 ：Aw...
 
-＊Commu.Beta.ConvoABlue.0
+＊Commu.Beta.FortuneTellingBlue.0
 ：Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8
 
-＊Commu.Beta.ConvoARed.0
+＊Commu.Beta.FortuneTellingRed.0
 ：Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8
 
-＊Commu.Beta.ConvoAGreen.0
+＊Commu.Beta.FortuneTellingGreen.0
 ：Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8
 
-＊Commu.Beta.ConvoAYellow.0
+＊Commu.Beta.FortuneTellingYellow.0
 ：A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8
 </pre></code>
 </div>
@@ -3322,34 +3322,34 @@ commu.Beta.ConvoAYellow.0 : "A good choice nonetheless, associated with good for
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.FortuneTelling : array
 {
 	random : {
-		"\cHm... how about blue?\e:commuconvo>ConvoABlue"
-		"\cLet's go with red.\e:commuconvo>ConvoARed"
-		"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
-		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+		"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+		"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+		"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 		"\cNo thanks, your fortunes are always weird."
 	}
 	"No way. Not happening."
 }
 
-Commu.Alpha.ConvoABlue : array
+Commu.Alpha.FortuneTellingBlue : array
 {
 	"Ha! Move? Me? No way."
 }
 
-Commu.Alpha.ConvoARed : array
+Commu.Alpha.FortuneTellingRed : array
 {
 	"Whaaaat!?"
 }
 
-Commu.Alpha.ConvoAGreen : array
+Commu.Alpha.FortuneTellingGreen : array
 {
 	"... Huh?"
 }
 
-Commu.Alpha.ConvoAYellow : array
+Commu.Alpha.FortuneTellingYellow : array
 {
 	"S-s-snakes!? No way, I'm not facing any snakes!"
 }
@@ -3358,36 +3358,36 @@ Commu.Alpha.ConvoAYellow : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.FortuneTelling.0
 {
-	"\cHm... how about blue?\e:commuconvo>ConvoABlue"
-	"\cLet's go with red.\e:commuconvo>ConvoARed"
-	"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
-	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+	"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+	"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+	"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 	"\cNo thanks, your fortunes are always weird."
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.FortuneTelling.1
 {
 	"No way. Not happening."
 }
 
-Commu.Alpha.ConvoABlue.0
+Commu.Alpha.FortuneTellingBlue.0
 {
 	"Ha! Move? Me? No way."
 }
 
-Commu.Alpha.ConvoARed.0
+Commu.Alpha.FortuneTellingRed.0
 {
 	"Whaaaat!?"
 }
 
-Commu.Alpha.ConvoAGreen.0
+Commu.Alpha.FortuneTellingGreen.0
 {
 	"... Huh?"
 }
 
-Commu.Alpha.ConvoAYellow.0
+Commu.Alpha.FortuneTellingYellow.0
 {
 	"S-s-snakes!? No way, I'm not facing any snakes!"
 }
@@ -3396,47 +3396,47 @@ Commu.Alpha.ConvoAYellow.0
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+	\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+	\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
 	\cNo thanks, your fortunes are always weird.\w8\w8
 }
 
-talk Commu@Alpha@ConvoABlue@0
+talk Commu@Alpha@FortuneTellingBlue@0
 {
 	Ha! Move? Me? No way.
 }
 
-talk Commu@Alpha@ConvoARed@0
+talk Commu@Alpha@FortuneTellingRed@0
 {
 	Whaaaat!?
 }
 
-talk Commu@Alpha@ConvoAGreen@0
+talk Commu@Alpha@FortuneTellingGreen@0
 {
 	... Huh?
 }
 
-talk Commu@Alpha@ConvoAYellow@0
+talk Commu@Alpha@FortuneTellingYellow@0
 {
 	S-s-snakes!? No way, I'm not facing any snakes!
 }
@@ -3445,51 +3445,51 @@ talk Commu@Alpha@ConvoAYellow@0
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue"
-commu.Alpha.ConvoA.0 : "\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed"
-commu.Alpha.ConvoA.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen"
-commu.Alpha.ConvoA.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow"
-commu.Alpha.ConvoA.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
+commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
+commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
+commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
+commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+commu.Alpha.FortuneTelling.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
 
-commu.Alpha.ConvoABlue.0 : "Ha! Move? Me? No way."
-commu.Alpha.ConvoARed.0 : "Whaaaat!?"
-commu.Alpha.ConvoAGreen.0 : "... Huh?"
-commu.Alpha.ConvoAYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
+commu.Alpha.FortuneTellingBlue.0 : "Ha! Move? Me? No way."
+commu.Alpha.FortuneTellingRed.0 : "Whaaaat!?"
+commu.Alpha.FortuneTellingGreen.0 : "... Huh?"
+commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
 
-commu.Alpha.ConvoA.0 : "No way. Not happening.\w8\w8"
+commu.Alpha.FortuneTelling.0 : "No way. Not happening.\w8\w8"
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
-：\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+＊Commu.Alpha.FortuneTelling.0
+：\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
 
-＊Commu.Alpha.ConvoA.0
-：\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+＊Commu.Alpha.FortuneTelling.0
+：\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
 
-＊Commu.Alpha.ConvoA.0
-：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+＊Commu.Alpha.FortuneTelling.0
+：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
 
-＊Commu.Alpha.ConvoA.0
-：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+＊Commu.Alpha.FortuneTelling.0
+：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
 
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.FortuneTelling.0
 ：\cNo thanks, your fortunes are always weird.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.FortuneTelling.1
 ：No way. Not happening.\w8\w8
 
-＊Commu.Alpha.ConvoABlue.0
+＊Commu.Alpha.FortuneTellingBlue.0
 ：Ha! Move? Me? No way.
 
-＊Commu.Alpha.ConvoARed.0
+＊Commu.Alpha.FortuneTellingRed.0
 ：Whaaaat!?
 
-＊Commu.Alpha.ConvoAGreen.0
+＊Commu.Alpha.FortuneTellingGreen.0
 ：... Huh?
 
-＊Commu.Alpha.ConvoAYellow.0
+＊Commu.Alpha.FortuneTellingYellow.0
 ：S-s-snakes!? No way, I'm not facing any snakes!
 </pre></code>
 </div>
@@ -3640,7 +3640,7 @@ The forecast said it should stay nice for a few more days!\w8\w8\e:commuconvo>Ni
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.NiceWeather : array
 {
 	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
@@ -3651,17 +3651,17 @@ Commu.Alpha.ConvoA : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.NiceWeather.0
 {
 	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.NiceWeather.1
 {
 	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
 }
 
-Commu.Alpha.ConvoA.2
+Commu.Alpha.NiceWeather.2
 {
 	"I'll try to make some time soon!"
 }
@@ -3670,17 +3670,17 @@ Commu.Alpha.ConvoA.2
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@NiceWeather@0
 {
 	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@1
+talk Commu@Alpha@NiceWeather@1
 {
 	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 }
 
-talk Commu@Alpha@ConvoA@2
+talk Commu@Alpha@NiceWeather@2
 {
 	I'll try to make some time soon!
 }
@@ -3689,22 +3689,22 @@ talk Commu@Alpha@ConvoA@2
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
-commu.Alpha.ConvoA.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
-commu.Alpha.ConvoA.2 : "I'll try to make some time soon!"
+commu.Alpha.NiceWeather.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+commu.Alpha.NiceWeather.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.NiceWeather.0
 ：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.NiceWeather.1
 ：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
 
-＊Commu.Alpha.ConvoA.2
+＊Commu.Alpha.NiceWeather.2
 ：I'll try to make some time soon!
 </pre></code>
 </div>
@@ -3722,30 +3722,30 @@ commu.Alpha.ConvoA.2 : "I'll try to make some time soon!"
 <code><pre>
 $OnTest;
 {$to=Beta}
-Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
 
 //In Misaka, the order in which you write functions determines the if-else structure. They are checked from top to bottom, so the dialogue where the branch is not taken must come at the bottom.
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoABlue:0")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingBlue:0")})};
 {$to=Beta}
-Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8\e:commuconvo>ConvoABlue:1
+Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8\e:commuconvo>FortuneTellingBlue:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoARed:0")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingRed:0")})};
 {$to=Beta}
-Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8\e:commuconvo>ConvoARed:1
+Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8\e:commuconvo>FortuneTellingRed:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoAGreen:0")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingGreen:0")})};
 {$to=Beta}
-Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8\e:commuconvo>ConvoAGreen:1
+Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8\e:commuconvo>FortuneTellingGreen:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoAYellow:0")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingYellow:0")})};
 {$to=Beta}
-A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8\e:commuconvo>ConvoAYellow:1
+A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8\e:commuconvo>FortuneTellingYellow:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoA:1")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTelling:1")})};
 {$to=Beta}
-But I got a better fortune teller this time, I swear!\w8\w8\e:commuconvo>ConvoA:2
+But I got a better fortune teller this time, I swear!\w8\w8\e:commuconvo>FortuneTelling:2
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoA:3")})};
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTelling:3")})};
 Aw...
 </pre></code>
 
@@ -3761,34 +3761,34 @@ Aw...
 
 <div class="tabcontent YAYA">
 <code><pre>
-Commu.Alpha.ConvoA : array
+Commu.Alpha.FortuneTelling : array
 {
 	random : {
-		"\cHm... how about blue?\e:commuconvo>ConvoABlue"
-		"\cLet's go with red.\e:commuconvo>ConvoARed"
-		"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
-		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+		"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+		"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+		"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 		"\cNo thanks, your fortunes are always weird."
 	}
 	"No way. Not happening."
 }
 
-Commu.Alpha.ConvoABlue : array
+Commu.Alpha.FortuneTellingBlue : array
 {
 	"Ha! Move? Me? No way."
 }
 
-Commu.Alpha.ConvoARed : array
+Commu.Alpha.FortuneTellingRed : array
 {
 	"Whaaaat!?"
 }
 
-Commu.Alpha.ConvoAGreen : array
+Commu.Alpha.FortuneTellingGreen : array
 {
 	"... Huh?"
 }
 
-Commu.Alpha.ConvoAYellow : array
+Commu.Alpha.FortuneTellingYellow : array
 {
 	"S-s-snakes!? No way, I'm not facing any snakes!"
 }
@@ -3797,36 +3797,36 @@ Commu.Alpha.ConvoAYellow : array
 
 <div class="tabcontent Y-AYA-alt">
 <code><pre>
-Commu.Alpha.ConvoA.0
+Commu.Alpha.FortuneTelling.0
 {
-	"\cHm... how about blue?\e:commuconvo>ConvoABlue"
-	"\cLet's go with red.\e:commuconvo>ConvoARed"
-	"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
-	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+	"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+	"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+	"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 	"\cNo thanks, your fortunes are always weird."
 }
 
-Commu.Alpha.ConvoA.1
+Commu.Alpha.FortuneTelling.1
 {
 	"No way. Not happening."
 }
 
-Commu.Alpha.ConvoABlue.0
+Commu.Alpha.FortuneTellingBlue.0
 {
 	"Ha! Move? Me? No way."
 }
 
-Commu.Alpha.ConvoARed.0
+Commu.Alpha.FortuneTellingRed.0
 {
 	"Whaaaat!?"
 }
 
-Commu.Alpha.ConvoAGreen.0
+Commu.Alpha.FortuneTellingGreen.0
 {
 	"... Huh?"
 }
 
-Commu.Alpha.ConvoAYellow.0
+Commu.Alpha.FortuneTellingYellow.0
 {
 	"S-s-snakes!? No way, I'm not facing any snakes!"
 }
@@ -3835,47 +3835,47 @@ Commu.Alpha.ConvoAYellow.0
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+	\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+	\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
-	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
 }
 
-talk Commu@Alpha@ConvoA@0
+talk Commu@Alpha@FortuneTelling@0
 {
 	\cNo thanks, your fortunes are always weird.\w8\w8
 }
 
-talk Commu@Alpha@ConvoABlue@0
+talk Commu@Alpha@FortuneTellingBlue@0
 {
 	Ha! Move? Me? No way.
 }
 
-talk Commu@Alpha@ConvoARed@0
+talk Commu@Alpha@FortuneTellingRed@0
 {
 	Whaaaat!?
 }
 
-talk Commu@Alpha@ConvoAGreen@0
+talk Commu@Alpha@FortuneTellingGreen@0
 {
 	... Huh?
 }
 
-talk Commu@Alpha@ConvoAYellow@0
+talk Commu@Alpha@FortuneTellingYellow@0
 {
 	S-s-snakes!? No way, I'm not facing any snakes!
 }
@@ -3884,51 +3884,51 @@ talk Commu@Alpha@ConvoAYellow@0
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.ConvoA.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue"
-commu.Alpha.ConvoA.0 : "\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed"
-commu.Alpha.ConvoA.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen"
-commu.Alpha.ConvoA.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow"
-commu.Alpha.ConvoA.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
+commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
+commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
+commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
+commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+commu.Alpha.FortuneTelling.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
 
-commu.Alpha.ConvoABlue.0 : "Ha! Move? Me? No way."
-commu.Alpha.ConvoARed.0 : "Whaaaat!?"
-commu.Alpha.ConvoAGreen.0 : "... Huh?"
-commu.Alpha.ConvoAYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
+commu.Alpha.FortuneTellingBlue.0 : "Ha! Move? Me? No way."
+commu.Alpha.FortuneTellingRed.0 : "Whaaaat!?"
+commu.Alpha.FortuneTellingGreen.0 : "... Huh?"
+commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
 
-commu.Alpha.ConvoA.0 : "No way. Not happening.\w8\w8"
+commu.Alpha.FortuneTelling.0 : "No way. Not happening.\w8\w8"
 </pre></code>
 </div>
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Commu.Alpha.ConvoA.0
-：\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+＊Commu.Alpha.FortuneTelling.0
+：\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
 
-＊Commu.Alpha.ConvoA.0
-：\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+＊Commu.Alpha.FortuneTelling.0
+：\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
 
-＊Commu.Alpha.ConvoA.0
-：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+＊Commu.Alpha.FortuneTelling.0
+：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
 
-＊Commu.Alpha.ConvoA.0
-：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+＊Commu.Alpha.FortuneTelling.0
+：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
 
-＊Commu.Alpha.ConvoA.0
+＊Commu.Alpha.FortuneTelling.0
 ：\cNo thanks, your fortunes are always weird.\w8\w8
 
-＊Commu.Alpha.ConvoA.1
+＊Commu.Alpha.FortuneTelling.1
 ：No way. Not happening.\w8\w8
 
-＊Commu.Alpha.ConvoABlue.0
+＊Commu.Alpha.FortuneTellingBlue.0
 ：Ha! Move? Me? No way.
 
-＊Commu.Alpha.ConvoARed.0
+＊Commu.Alpha.FortuneTellingRed.0
 ：Whaaaat!?
 
-＊Commu.Alpha.ConvoAGreen.0
+＊Commu.Alpha.FortuneTellingGreen.0
 ：... Huh?
 
-＊Commu.Alpha.ConvoAYellow.0
+＊Commu.Alpha.FortuneTellingYellow.0
 ：S-s-snakes!? No way, I'm not facing any snakes!
 </pre></code>
 </div>
