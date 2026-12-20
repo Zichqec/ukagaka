@@ -2700,9 +2700,9 @@ Commu.Alpha.DoSomethingFun : array
 }
 </pre></code>
 
-<!-- TODO maybe adjust the wording here because i realized that you don't have to do this with _argv[0] but you also can -->
+<p>However, depending on where you're initiating communication from, this solution may not work easily for you. It also would only allow you to set references from the ghost starting the conversation, if you wanted to set references with the ghost receiving the conversation you'd have to use the index method described above.</p>
 
-<p>However, I think this solution can be a bit hard to follow. If you like this formatting and this solution makes sense to you, go ahead and use it. But if you find this confusing or difficult to use, that's where the alternate formatting comes in.</p>
+<p>If you like this formatting and this solution makes sense for you, go ahead and use it. But if you find this confusing or difficult to use, that's where the alternate formatting comes in.</p>
 
 <p>Simply put, I gave the YAYA setup the option to behave more like the other SHIORI. If you write function names with the correct formatting, those will be prioritized and called instead. And since they are discrete functions, it's easy to set references in them without additional checks.</p>
 
