@@ -1881,7 +1881,7 @@ commu.Alpha.ConvoA.2 : "Nice talking with you"
 <p>Let's see a longer sample conversation now, where the automation really shines, and you can see exactly how the basic usage works.</p>
 
 <p>Alpha:</p>
-<div id="AutomationA">
+<div id="AutomationLongA">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2008,7 +2008,7 @@ commu.Beta.ConvoA.3 : "Fine. While they're busy drinking mild poison, I'll be dr
 </div>
 
 <p>Beta:</p>
-<div id="AutomationB">
+<div id="AutomationLongB">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2128,7 +2128,7 @@ commu.Alpha.ConvoA.4 : "... You cannot be serious."
 <p>First, the problem of misaligned references. Just as before, you can send references as normal. However, with the automation code, the receiving ghost will write the references in dialogue as <em>arguments</em> rather than writing the references directly. By doing it this way, the number of the reference and the number of the argument can be made to match.</p>
 
 <p>Alpha:</p>
-<div id="AutomationA">
+<div id="AutomationReferenceA">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2212,7 +2212,7 @@ commu.Beta.GetFoodLater.0 : "Ooh, "${CC.arg1}" sounds great. Lets do it!"
 
 <!-- TODO \c needs added to these -->
 <p>Beta:</p>
-<div id="AutomationB">
+<div id="AutomationReferenceB">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2311,7 +2311,7 @@ pizza
 <p>However, this isn't the only difference. The other helpful thing here is that, during a conversation, <strong>any references you add will persist until the conversation ends.</strong> The automation code automatically sends the received references back to the other ghost, and each ghost will continue to do this for the duration of the conversation. So if you specify something as Reference1, you can then refer back to Reference1 later and it will still hold the same value. Using this, you can easily build up a conversation in which multiple values are stored persistently and referred back to.</p>
 
 <p>Alpha:</p>
-<div id="AutomationA">
+<div id="AutomationReferencePersistA">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2511,7 +2511,7 @@ father
 </div>
 
 <p>Beta:</p>
-<div id="AutomationB">
+<div id="AutomationReferencePersistB">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -2862,7 +2862,7 @@ Commu.Alpha.ConvoA.1
 <p>The automation code supports branching as well. To start down a branch, just write a new tag to start it as a new conversation. The automation code will start down the new branch and discard the tag left over from the previous conversation. Any references from the conversation that you branched from will be carried over and can continue to be used.</p>
 
 <p>Alpha:</p>
-<div id="AutomationA">
+<div id="AutomationBranchA">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -3022,7 +3022,7 @@ tacos
 </div>
 
 <p>Beta:</p>
-<div id="AutomationB">
+<div id="AutomationBranchB">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -3137,7 +3137,7 @@ What's that all about? We're getting \f[italic,1]good\f[italic,default] （Ａ�
 <p>Note that each SHIORI approaches doing a selection at random a little differently. In particular, watch out if you're using YAYA since just adding brackets in an array function won't actually cause it to select randomly from the options, you have to specify that it should be a random selection. (This is another case where the discrete function formatting may be easier to use.)</p>
 
 <p>Alpha:</p>
-<div id="AutomationA">
+<div id="AutomationRandomBranchA">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
@@ -3311,7 +3311,7 @@ commu.Beta.ConvoAYellow.0 : "A good choice nonetheless, associated with good for
 </div>
 
 <p>Beta:</p>
-<div id="AutomationB">
+<div id="AutomationRandomBranchB">
 <div class="tab">
 	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
 	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
