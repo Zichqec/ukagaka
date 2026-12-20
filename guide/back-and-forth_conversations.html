@@ -2618,7 +2618,7 @@ OnEmbedDemo
 
 <img src="back-and-forth_conversations/embed_tag_execution_timing.gif" alt="The above script is executed. Separate entries appear in SSP's script log for the script in OnTest and the fragment in OnEmbedDemo. The fragment only appears at the moment the embed tag is reached.">
 
-<p>However, using a raise tag won't work in the case of communication because the <code>res_reference</code> variables are a bit special. If you try to raise a separate function, you will find that the values are not sent properly, and in some cases might not even be cleared properly, resulting in kind of a mess.</p> //TODO it'd be good to verify this
+<p>However, using a raise tag won't work in the case of communication because the <code>res_reference</code> variables are a bit special. If you try to raise a separate function, you will find that the values are not sent, and instead are just saved as though they were ordinary variables. They'll be left in your ghost's save file unless you later overwrite them with res_reference values used properly in communication, after which they'll be deleted properly.</p>
 
 <p>I came up with two solutions for this problem. The first is that, since the argument numbers are made to match the reference numbers, that means <code>_argv[0]</code> doesn't actually contain anything. It's blank, because the actual reference0 is taken up by the ghost name. So, in <em>YAYA only,</em> I made argument 0 contain the index number of which response will be chosen. With this information, we can write a check that only sets the <code>res_reference</code> variable when that specific part of the conversation is reached.</p>
 
