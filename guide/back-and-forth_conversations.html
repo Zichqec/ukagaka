@@ -1758,7 +1758,7 @@ commu.Beta.NiceWeather.1 : "The forecast said it should stay nice for a few more
 <code><pre>
 Commu.Alpha.NiceWeather : array
 {
-	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+	"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
 	"I'll try to make some time soon!"
 }
@@ -1769,7 +1769,7 @@ Commu.Alpha.NiceWeather : array
 <code><pre>
 Commu.Alpha.NiceWeather.0
 {
-	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+	"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 }
 
 Commu.Alpha.NiceWeather.1
@@ -1788,7 +1788,7 @@ Commu.Alpha.NiceWeather.2
 <code><pre>
 talk Commu@Alpha@NiceWeather@0
 {
-	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
+	\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 }
 
 talk Commu@Alpha@NiceWeather@1
@@ -1805,7 +1805,7 @@ talk Commu@Alpha@NiceWeather@2
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.NiceWeather.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+commu.Alpha.NiceWeather.0 : "\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
 commu.Alpha.NiceWeather.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
 commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 </pre></code>
@@ -1815,7 +1815,7 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 <code><pre>
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
 ＊Commu.Alpha.NiceWeather.0
-：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
+：\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
 
 ＊Commu.Alpha.NiceWeather.1
 ：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
@@ -2227,7 +2227,7 @@ Commu.Alpha.GetFoodLater : array
 {
 	_food = food
 	if _argv[0] == 0; res_reference1 = _food //This quirk of YAYA's setup will be explained in the next section
-	"Sure! I'm in the mood for %(_food), how about you?\w8\w8"
+	"\cSure! I'm in the mood for %(_food), how about you?\w8\w8"
 }
 
 food
@@ -2245,7 +2245,7 @@ Commu.Alpha.GetFoodLater.0
 {
 	_food = food
 	res_reference1 = _food
-	"Sure! I'm in the mood for %(_food), how about you?\w8\w8"
+	"\cSure! I'm in the mood for %(_food), how about you?\w8\w8"
 }
 
 food
@@ -2265,7 +2265,7 @@ talk Commu@Alpha@GetFoodLater@0
 		local pick = food();
 		Shiori.ResponseReference.Add(pick);
 	}
-	Sure! I'm in the mood for {pick}, how about you?\w8\w8
+	\cSure! I'm in the mood for {pick}, how about you?\w8\w8
 }
 
 function food
@@ -2285,7 +2285,7 @@ commu.Alpha.GetFoodLater.0 : (
 	$(setstr @food ${food})
 	$(setstr System.Response.Reference1 ${@food})
 	
-	"Sure! I'm in the mood for "${@food}", how about you?\w8\w8"
+	"\cSure! I'm in the mood for "${@food}", how about you?\w8\w8"
 )
 
 food : tacos, hamburgers, pizza
@@ -2296,7 +2296,7 @@ food : tacos, hamburgers, pizza
 <code><pre>
 ＊Commu.Alpha.GetFoodLater.0
 ＄Value1【タブ】（food）
-：Sure! I'm in the mood for （Value1）, how about you?\w8\w8 //TODO check later lol, as above
+：\cSure! I'm in the mood for （Value1）, how about you?\w8\w8 //TODO check later lol, as above
 
 ＠food
 tacos
