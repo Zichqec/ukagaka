@@ -1833,7 +1833,6 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 <p>It's also worth noting that this setup isn't that much of a shortcut for Satori. It turns out, Satori has really slim and easy to use syntax for communication already! I mostly made the Satori version so that ghosts using Satori could use this communication system with ghosts that use other SHIORI. It may also save a bit of copy and pasting.</p>
 
 <p>Unfortunately, Misaka isn't able to replicate the automation. However, it can still respond to ghosts which use it (for the most part). There will be a section at the end of this guide with more details.</p>
-<!-- TODO if i have time... do i want to add misaka examples for stuff like branching? but it can't do references... -->
 
 
 <h3 id="basic_usage_of_the_automation">Basic usage of the automation</h3>
@@ -2210,7 +2209,6 @@ commu.Beta.GetFoodLater.0 : "Ooh, "${CC.arg1}" sounds great. Lets do it!"
 </div>
 </div>
 
-<!-- TODO \c needs added to these -->
 <p>Beta:</p>
 <div id="AutomationReferenceB">
 <div class="tab">
@@ -3518,7 +3516,6 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 <h4 id="chains_for_yaya">Chains (for YAYA)</h4>
 <p>A special note for YAYA about chains. If you wanted to start a communication dialogue that is also a chain (meaning your ghost will talk about this conversation later, or start a new conversation, etc.), you can do that. Such a feature might be prone to buggy behavior if you're not careful with it, but I will note it for those curious.</p>
 
-<!-- TODO I don't like calling these tags... -->
 <p>In YAYA, chains are started by placing the tag <code>:chain=</code> in a dialogue (usually immediately after <code>\e</code>) and then a chain name). This will conflict with the automation code, unless you write it in a very specific way.</p>
 
 <p>In the <em>first dialogue which starts a conversation</em> you can write the automation code's tag first, then the character 0x01, and then the chain syntax. As will be shown in a later section, the automation code only considers characters written between its tag and a 0x01 that comes after it (if present).</p>
