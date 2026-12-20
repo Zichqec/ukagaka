@@ -1,0 +1,3689 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zi's Ukagaka Space</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+	<link rel="alternate" type="application/rss+xml" title="Zi's Ukagaka Space RSS Feed" href="https://ukagaka.zichqec.com/rss.xml">
+	
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Zi's Ukagaka Space">
+    <meta property="og:description" content="Zi's hub for ukagaka">
+    <meta property="og:url" content="https://ukagaka.zichqec.com/">
+    <meta property="og:image" content="https://ukagaka.zichqec.com/banner.png">
+</head>
+
+<body>
+<nav><div id="navbar" class="navbar"></div></nav>
+
+<article>
+
+
+<div id="item_info"></div>
+</article>
+<article>
+<h2>Guide</h2>
+<p>Back-and-forth conversations! Something that many developers are interested in creating, but for various reasons it rarely happens. This guide will cover how back-and-forth conversations work with the event <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnCommunicate">OnCommunicate</a>, including basic implementation, common hurdles, and some solutions to make it easier and more pleasant to use.</p>
+
+<p>Note: this isn't the only way ghosts can communicate! For a more comprehensive look at various ways ghosts can interact, check out the <a href="https://ukagakadreamteam.com/wiki/guide/communication">Communication guide on the Ukagaka Dream Team Wiki</a>.</p>
+
+<p>Since starting work on this guide I've also learned that some Japanese ghosts use OnCommunicate in a more general way. Rather than having individual conversations between ghosts, they may simply look for keywords to respond to, or respond to the overall "genre" of a dialogue. There's some interesting reading over at atwiki, if you want to dig into it these two pages are good to read: <a href="https://w.atwiki.jp/ua-ks/pages/59.html">Daihon Communicate (台本コミュニケート)</a> and <a href="https://w.atwiki.jp/ua-ks/pages/51.html">Daikon Communicate (大根コミュニケート)</a>.</p>
+
+<p>This guide is specifically focused on direct back-and-forth conversations, like the kind you would expect between the sakura and kero. If that's what you're looking for, continue on!</p>
+
+
+<h2 id="basic_considerations">Basic considerations</h2>
+<p>There are a few things you should consider to decide if this style of communication is right for your project. Back-and-forth conversation with OnCommunicate is part of what I like to call "active communication", which means that each interaction is <em>usually</em> hand crafted and <em>usually</em> requires the coordination of two or more developers.</p>
+
+<p>The upsides of this style of communication are obvious: each conversation you add is unique and interesting content, just like normal dialogue. Interactions are very specific and intentional, and ghosts that know each other can have detailed conversations that showcase their relationship, rather than having general responses that could apply to any ghost.</p>
+
+<p>The drawbacks are important to consider too, though.</p>
+
+<ul>
+	<li><p><strong>This typically requires coordination between developers.</strong> That means this style of communication doesn't work for ghosts which are no longer being maintained. And even if both ghosts are still maintained, it requires time and energy from both developers, which makes it a more serious undertaking.</p></li>
+	<li><p><strong>It requires both ghosts to be up to date.</strong> If both ghosts are not up to date on the user's end, then one ghost may try to start a conversation and receive no response. You may need to encourage users to update, or create some sort of system that ensures both ghosts are up to date before communicating (or issues a reminder if they aren't, etc.).</p></li>
+	<li><p><strong>It requires both ghosts to be unminimized and available to talk.</strong> Even if both ghosts are up to date, there are situations where the conversation may fail to start. You may want to consider fallback behavior in such a situation.</p></li>
+	<li><p><strong>It requires the user to be running both ghosts at once.</strong> You may want to put some thought into advertising the available conversations, otherwise they may be missed entirely, or not often seen. Some users may also not be aware of how to run multiple ghosts at once.</p></li>
+	<li><p><strong>If the user isn't watching the conversation the whole time, they may miss some of it.</strong> Each time a ghost responds to the conversation, their previous balloon is cleared. Therefore, it's easy to miss parts of the conversation, especially if you aren't watching from the very start. There are solutions for this, one of which is offered later in this guide.</p></li>
+	<li><p><strong>Writing the code for back-and-forth conversations can be tedious.</strong> The code isn't difficult to grasp, but it is a lot of copy and pasting, and a lot of repetitive checks. However, there are some solutions available, one of which is offered later in this guide.</p></li>
+	<!--<li><p></p></li>-->
+</ul>
+
+<p>If you are considering implementing back-and-forth conversations for two ghosts that <em>you</em> are creating and which <em>aren't released yet</em>, you should consider whether they can be combined into a single ghost with multiple characters. This completely eliminates the issues around updating, having to run multiple ghosts, the potential for one of the ghosts to be minimized, etc. All of the coordination you need for successful back-and-forth is made much easier if they are one single ghost.</p>
+
+<p>Of course, if you've already released your ghosts, or if you're trying to coordinate with someone else's ghost, then you'll have to do it via communication!</p>
+
+<p>If you're not looking to create special, carefully coordinated conversations between ghosts, then you should consider <a href="https://ukagakadreamteam.com/wiki/guide/communication">other forms of communication</a> that don't require coordination. There are lots of ways to interact with other ghosts that aren't so costly in terms of time and energy, and that are very fun to implement and fun for users to play with.</p>
+
+<p>If you've decided that this style of communication suits your use case, then let's move on and see the basics of how it works.</p>
+
+
+<h2 id="basic_back_and_forth">Basic back-and-forth</h2>
+<p>At its core, this style of communication is simple. (For the sake of simplicity, I'm just going to call it "communication" from here on out.) Any ghost can receive communication from other ghosts via OnCommunicate, and all of the commonly-used SHIORI are able to send communication to other ghosts. The exact syntax for doing this is different between SHIORI, but it's usually simple.</p>
+
+<p>Anywhere in this guide that there is a code example, it will be provided in multiple SHIORI versions. Any considerations unique to that SHIORI will be noted in the comments of the examples. There will be a few exceptions for larger considerations that shouldn't be missed.</p>
+
+<p>In general, a conversation is created by two ghosts sending dialogues back and forth to each other as a series of events. They can use reference information to determine who sent a message to them, and check the contents of the dialogue that was sent in order to determine what conversation they're in.</p>
+
+<p>(Note: OnCommunicate is not restricted to just unique back-and-forth conversations, and can be used for more general responses or other functionality as mentioned at the top. This guide is about back-and-forth conversations, so I'll leave other uses to your imagination.)</p>
+
+<p>Here is what a simple communication interaction looks like, with one dialogue from each ghost. The ghosts in these examples will be named "Alpha", "Beta", and later on, "Delta". (<code>\w8\w8</code> is written at the end of any dialogue that is sent to another ghost to respond to, to give a small pause between the dialogues and make it easier to follow.)</p>
+
+<p>Alpha (the ghost starting the conversation):</p>
+<div id="BasicResponseA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Dialogue 1\w8\w8"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Dialogue 1\w8\w8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Dialogue 1\w8\w8"
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃Note that the 【タブ】 represents a literal tab character, although Satori can be configured to convert this for you
+＊OnTest
+＄Value0【タブ】Beta
+：Dialogue 1\w8\w8
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnTest;
+{$to=Beta}
+Dialogue 1\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta (the ghost responding):</p>
+<div id="BasicResponseB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if reference0 == "Alpha"
+	{
+		"Dialogue 2"
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+//There are multiple approaches to this in Aosora, you could also write this as a function block that calls talk blocks based on the sender
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha")
+{
+	Dialogue 2
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+#See the note below about Kawari middleware
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Alpha" ] $(
+		echo "Dialogue 2";
+	)
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃Note that there is a full width space after the 「 character
+＊Alpha「　
+：Dialogue 2
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+//Misaka has a special system variable called sender that stores the name of the ghost that sent this communication. It is possible, but not necessary, to check the reference directly.
+$OnCommunicate; {$if ({$sender}==Alpha)};
+Dialogue 2
+</pre></code>
+</div>
+</div>
+
+<p>In this case, the conversation is started via the event OnTest, which in this case we'll imagine that we call with the tag <code>\![raise,OnTest]</code> in script input. However, note that you can start a communication at any time, whether that be from RandomTalk, the menu, or some other function. (For example, I once set up an interaction where if you <a href="TODO github code link?">asked one ghost about another</a> in its menu, <a href="TODO github code link?">the ghost that was mentioned would respond</a> if it was open.)</p> <!--TODO gif of that interaction??? instead of a code link cuz it's kind of a nightmare-->
+
+<p>Notice also that the receiving ghost has a check to see if the communication comes from Alpha. Without that check, they would say this response to any ghost that communicates with them, which usually isn't what we want in this case.</p>
+
+<p>As an aside, it's worth noting early that ghosts written in Kawari almost always use some sort of middleware (CHIPS, OpenKEEPS, etc.). If you're writing in Kawari, you will want to check if the middleware you're using has a setup for OnCommunicate. The examples in this first section are how it would look to write communication dialogue without (much of) a middleware setup, but aren't realistic for most ghosts. A system for writing communication easily will be provided later, but if your middleware of choice has another system, you may need to take steps to integrate the two. (Or just use what your middleware has if you prefer that!)</p>
+
+<p>With that said, let's continue. The example above is a very simple conversation without much of a back and forth. If we want to extend this into a longer conversation, we need to add some checks in to determine what specific dialogue was sent. Also, we'll want to set it up so that the responses to the OnCommunicate event target the other ghost, so that it is sent back and forth between the ghosts until it is complete.</p>
+
+<p>Alpha:</p>
+<div id="LongerBackAndForthA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Dialogue 1\w8\w8"
+}
+
+OnCommunicate
+{
+	if reference0 == "Beta"
+	{
+		if "2" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"Dialogue 3\w8\w8"
+		}
+		elseif "4" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"Dialogue 5\w8\w8"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Dialogue 1\w8\w8
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("2"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Dialogue 3\w8\w8
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("4"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Dialogue 5\w8\w8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Dialogue 1\w8\w8"
+)
+
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Beta"] $(
+		if $[ $(Reference 1) =~ "2" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "Dialogue 3\w8\w8";
+		);
+		else if $[ $(Reference 1) =~ "4" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "Dialogue 5\w8\w8";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Dialogue 1\w8\w8
+
+＊Beta「　2
+＄Value0【タブ】Beta
+：Dialogue 3\w8\w8
+
+＊Beta「　4
+＄Value0【タブ】Beta
+：Dialogue 5\w8\w8
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnTest;
+{$to=Beta}
+Dialogue 1\w8\w8
+
+//Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("2")})};
+{$to=Beta}
+Dialogue 3\w8\w8
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("4")})};
+{$to=Beta}
+Dialogue 5\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="LongerBackAndForthB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if reference0 == "Alpha"
+	{
+		if "1" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"Dialogue 2\w8\w8"
+		}
+		elseif "3" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"Dialogue 4\w8\w8"
+		}
+		elseif "5" _in_ reference1
+		{
+			"Dialogue 6"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("1"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Dialogue 2\w8\w8
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("3"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Dialogue 4\w8\w8
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("5"))
+{
+	Dialogue 6
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Alpha"] $(
+		if $[ $(Reference 1) =~ "1" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Dialogue 2\w8\w8";
+		);
+		else if $[ $(Reference 1) =~ "3" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Dialogue 4\w8\w8";
+		);
+		else if $[ $(Reference 1) =~ "5" ] $(
+			
+			echo "Dialogue 6";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Alpha「　1
+＄Value0【タブ】Alpha
+：Dialogue 2\w8\w8
+
+＊Alpha「　3
+＄Value0【タブ】Alpha
+：Dialogue 4\w8\w8
+
+＊Alpha「　5
+：Dialogue 6
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+//Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("1")})};
+{$to=Alpha}
+Dialogue 2\w8\w8
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("3")})};
+{$to=Alpha}
+Dialogue 4\w8\w8
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("5")})};
+Dialogue 6
+</pre></code>
+</div>
+</div>
+
+<p>As you can see, it's simple to build up a back-and-forth conversation. You simply continue to add checks for specific dialogues, and respond to them. When you want to stop the conversation, you simply omit the line of code that sends it as a communication.</p>
+
+<p>Of course, most dialogue is more organic than this, and it can be a little difficult to keep track of what is what. If you check for specific substrings like this, then you might run into trouble if another dialogue has the same substring, or if the dialogue gets adjusted at any point, including things like typos or sakurascript tags being inserted.</p>
+
+<p>There's a simple solution for this: you can hide some invisible text after a <code>\e</code> tag. The <code>\e</code> tag tells the baseware that nothing after it should be displayed or executed, so anything after this tag won't show up for the user. However, all the content of the script will still be transmitted to the other ghost, meaning you can use this to send simple information! I like to call this usage "conversation tags", since it's effectively little tags hanging off the end that let you track where in a conversation you are.</p>
+
+<p>Alpha:</p>
+<div id="ConvoTagDemoA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Initial dialogue\w8\w8\e ConvoA:1"
+}
+
+OnCommunicate
+{
+	if reference0 == "Beta"
+	{
+		if "ConvoA:2" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"Very interesting\w8\w8\e ConvoA:3"
+		}
+		elseif "ConvoA:4" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"That's nice\w8\w8\e ConvoA:5"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Initial dialogue\w8\w8\e ConvoA:1
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Very interesting\w8\w8\e ConvoA:3
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	That's nice\w8\w8\e ConvoA:5
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Initial dialogue\w8\w8\e ConvoA:1"
+)
+
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Beta"] $(
+		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "Very interesting\w8\w8\e ConvoA:3";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "That's nice\w8\w8\e ConvoA:5";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Initial dialogue\w8\w8\e ConvoA:1
+
+＊Beta「　ConvoA:2
+＄Value0【タブ】Beta
+：Very interesting\w8\w8\e ConvoA:3
+
+＊Beta「　ConvoA:4
+＄Value0【タブ】Beta
+：That's nice\w8\w8\e ConvoA:5
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnTest;
+{$to=Beta}
+Initial dialogue\w8\w8\e ConvoA:1
+
+//Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+{$to=Beta}
+Very interesting\w8\w8\e ConvoA:3
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
+{$to=Beta}
+That's nice\w8\w8\e ConvoA:5
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="ConvoTagDemoB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if reference0 == "Alpha"
+	{
+		if "ConvoA:1" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"Initial response\w8\w8\e ConvoA:2"
+		}
+		elseif "ConvoA:3" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"Indeed so\w8\w8\e ConvoA:4"
+		}
+		elseif "ConvoA:5" _in_ reference1
+		{
+			"Nice talking with you"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Initial response\w8\w8\e ConvoA:2
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Indeed so\w8\w8\e ConvoA:4
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
+{
+	Nice talking with you
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Alpha"] $(
+		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Initial response\w8\w8\e ConvoA:2";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Indeed so\w8\w8\e ConvoA:4";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
+			
+			echo "Nice talking with you";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Alpha「　ConvoA:1
+＄Value0【タブ】Alpha
+：Initial response\w8\w8\e ConvoA:2
+
+＊Alpha「　ConvoA:3
+＄Value0【タブ】Alpha
+：Indeed so\w8\w8\e ConvoA:4
+
+＊Alpha「　ConvoA:5
+：Nice talking with you
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
+{$to=Alpha}
+Initial response\w8\w8\e ConvoA:2
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
+{$to=Alpha}
+Indeed so\w8\w8\e ConvoA:4
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
+Nice talking with you
+</pre></code>
+</div>
+</div>
+
+<p>Now it's easy to tell what goes with what, no matter the contents of the dialogue, and no matter if the contents change. You can adjust the format to your liking of course, since it's all arbitrary*, but it's good to pick a format like this that's easy to understand.</p>
+
+<p>(*In Misaka, the character <code>=</code> cannot be present in a script <em>at all</em> or it will break the event and the ghost won't be able to respond properly. Similarly, the character <code>,</code> cannot be present within any string you check for, such as a conversation tag, otherwise it will break the checking function. If you're communicating with a ghost in Misaka, be aware of these limitations.)</p>
+
+<p>If you want to add more conversations, add more checks for different conversation tags. If you want to add responses to more ghosts, you can add checks for them too. The above setup is all you need for basic back-and-forth conversations, just expand as necessary. Ordinary if checks are all you need.</p>
+
+
+<h2 id="three_or_more_ghosts">Three or more ghosts</h2>
+<p>A question I've heard somewhat commonly is "can I do this with three (or more) ghosts?" Yes, absolutely. All you have to do is expand the existing logic.</p>
+
+<p>The main drawback of implementing something like this is that all of the potential downsides of direct back-and-forth conversation are compounded. If the user has to run 3 separate ghosts, it becomes even less likely that conversations will be seen, and it's even easier to miss part of what was said. Also, it's more tedious to write, and potentially involves collaboration between even more developers. It's usually not done because it's a hassle! But there's nothing technically stopping you.</p>
+
+<p>Here's an example of a 3 way conversation. Because each ghost chooses which target to send a communication to at the moment it speaks, it doesn't matter what order they speak in. You can just write freely in whatever way you want.</p>
+
+<p>Note that in this case, I've skipped checking reference0 since it will have 2 possible values, and instead I only check for the correct conversation tag. This is okay to do, even for 2-way conversations, if you pick unique enough conversation tags. However, note that it does theoretically make it possible for other ghosts to "hijack" your ghost's conversations by supplying responses with the right tags. (I doubt this would happen though, as it would be quite rude!)</p>
+
+<p>Alpha:</p>
+<div id="ThreeWayA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1"
+}
+
+OnCommunicate
+{
+	if "ThreeWayConvo:7" _in_ reference1
+	{
+		res_reference0 = "Beta"
+		
+		"Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8"
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:7"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1"
+)
+
+OnCommunicate : $(
+	if $[ $(Reference 1) =~ "ThreeWayConvo:7"] $(
+		setstr System.Response.Reference0 Beta;
+		
+		echo "Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8";
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1
+
+＃Without making adjustments to OnCommunicate, Satori has to check based on the sender instead of shortcutting straight to checking just reference1 like the other SHIORI. Satori's syntax for this is very light though, so it's not that much of a hassle.
+＊Delta「　ThreeWayConvo:7
+＄Value0【タブ】Beta
+：Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnTest;
+{$to=Beta}
+Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:7")})};
+{$to=Beta}
+Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="ThreeWayB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if "ThreeWayConvo:1" _in_ reference1
+	{
+		res_reference0 = "Delta"
+		
+		"Uhhhh apple\w8\w8\e ThreeWayConvo:2"
+	}
+	elseif "ThreeWayConvo:3" _in_ reference1
+	{
+		res_reference0 = "Delta"
+		
+		"Pear\w8\w8\e ThreeWayConvo:4"
+	}
+	elseif "ThreeWayConvo:5" _in_ reference1
+	{
+		res_reference0 = "Delta"
+		
+		"Banana\w8\w8\e ThreeWayConvo:6"
+	}
+	elseif "ThreeWayConvo:8" _in_ reference1
+	{
+		res_reference0 = "Delta"
+		
+		"Yay!\w8\w8\e ThreeWayConvo:9"
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:1"))
+{
+	%{Shiori.ResponseReference.Add("Delta")}
+	Uhhhh apple\w8\w8\e ThreeWayConvo:2
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:3"))
+{
+	%{Shiori.ResponseReference.Add("Delta")}
+	Pear\w8\w8\e ThreeWayConvo:4
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:5"))
+{
+	%{Shiori.ResponseReference.Add("Delta")}
+	Banana\w8\w8\e ThreeWayConvo:6
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:8"))
+{
+	%{Shiori.ResponseReference.Add("Delta")}
+	Yay!\w8\w8\e ThreeWayConvo:9
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnCommunicate : $(
+	if $[ $(Reference 1) =~ "ThreeWayConvo:1"] $(
+		setstr System.Response.Reference0 Delta;
+		
+		echo "Uhhhh apple\w8\w8\e ThreeWayConvo:2";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:3"] $(
+		setstr System.Response.Reference0 Delta;
+		
+		echo "Pear\w8\w8\e ThreeWayConvo:4";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:5"] $(
+		setstr System.Response.Reference0 Delta;
+		
+		echo "Banana\w8\w8\e ThreeWayConvo:6";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:8"] $(
+		setstr System.Response.Reference0 Delta;
+		
+		echo "Yay!\w8\w8\e ThreeWayConvo:9";
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃Without making adjustments to OnCommunicate, Satori has to check based on the sender instead of shortcutting straight to checking just reference1 like the other SHIORI. Satori's syntax for this is very light though, so it's not that much of a hassle.
+＊Alpha「　ThreeWayConvo:1
+＄Value0【タブ】Delta
+：Uhhhh apple\w8\w8\e ThreeWayConvo:2
+
+＊Delta「　ThreeWayConvo:3
+＄Value0【タブ】Delta
+：Pear\w8\w8\e ThreeWayConvo:4
+
+＊Delta「　ThreeWayConvo:5
+＄Value0【タブ】Delta
+：Banana\w8\w8\e ThreeWayConvo:6
+
+＊Alpha「　ThreeWayConvo:8
+＄Value0【タブ】Delta
+：Yay!\w8\w8\e ThreeWayConvo:9
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:1")})};
+{$to=Delta}
+Uhhhh apple\w8\w8\e ThreeWayConvo:2
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:3")})};
+{$to=Delta}
+Pear\w8\w8\e ThreeWayConvo:4
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:5")})};
+{$to=Delta}
+Banana\w8\w8\e ThreeWayConvo:6
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:8")})};
+{$to=Delta}
+Yay!\w8\w8\e ThreeWayConvo:9
+</pre></code>
+</div>
+</div>
+
+<p>Delta:</p>
+<div id="ThreeWayC">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if "ThreeWayConvo:2" _in_ reference1
+	{
+		res_reference0 = "Beta"
+		
+		"Orange\w8\w8\e ThreeWayConvo:3"
+	}
+	elseif "ThreeWayConvo:4" _in_ reference1
+	{
+		res_reference0 = "Beta"
+		
+		"Melon\w8\w8\e ThreeWayConvo:5"
+	}
+	elseif "ThreeWayConvo:6" _in_ reference1
+	{
+		res_reference0 = "Alpha"
+		
+		"That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7"
+	}
+	elseif "ThreeWayConvo:9" _in_ reference1
+	{
+		"Aw..."
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:2"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Orange\w8\w8\e ThreeWayConvo:3
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:4"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Melon\w8\w8\e ThreeWayConvo:5
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:6"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7
+}
+
+talk OnCommunicate if(Shiori.Reference[1].Contains("ThreeWayConvo:9"))
+{
+	Aw...
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnCommunicate : $(
+	if $[ $(Reference 1) =~ "ThreeWayConvo:2"] $(
+		setstr System.Response.Reference0 Beta;
+		
+		echo "Orange\w8\w8\e ThreeWayConvo:3";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:4"] $(
+		setstr System.Response.Reference0 Beta;
+		
+		echo "Melon\w8\w8\e ThreeWayConvo:5";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:6"] $(
+		setstr System.Response.Reference0 Alpha;
+		
+		echo "That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7";
+	);
+	else if $[ $(Reference 1) =~ "ThreeWayConvo:9"] $(
+		
+		echo "Aw...";
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃Without making adjustments to OnCommunicate, Satori has to check based on the sender instead of shortcutting straight to checking just reference1 like the other SHIORI. Satori's syntax for this is very light though, so it's not that much of a hassle.
+＊Beta「　ThreeWayConvo:2
+＄Value0【タブ】Beta
+：Orange\w8\w8\e ThreeWayConvo:3
+
+＊Beta「　ThreeWayConvo:4
+＄Value0【タブ】Beta
+：Melon\w8\w8\e ThreeWayConvo:5
+
+＊Beta「　ThreeWayConvo:6
+＄Value0【タブ】Alpha
+：That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7
+
+＊Beta「　ThreeWayConvo:9
+：Aw...
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:2")})};
+{$to=Beta}
+Orange\w8\w8\e ThreeWayConvo:3
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:4")})};
+{$to=Beta}
+Melon\w8\w8\e ThreeWayConvo:5
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:6")})};
+{$to=Alpha}
+That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7
+
+$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:9")})};
+Aw...
+</pre></code>
+</div>
+</div>
+
+<p>It may be a little hard to parse the intended reading order of the above conversation. When writing conversations like this, even between just 2 ghosts, it may be helpful to use comments to indicate what the full conversation will read as. If and how you do that is up to you.</p>
+
+<p>For this conversation, it reads as follows:</p>
+
+<pre>
+A: Hey Beta and Delta, name as many fruits as you can think of, go!
+B: Uhhhh apple
+D: Orange
+B: Pear
+D: Melon
+B: Banana
+D: That's a berry, that doesn't count--
+A: Beta wins! Congrats Beta!
+B: Yay!
+D: Aw...
+</pre>
+
+
+<h2 id="passing_references">Passing references</h2>
+<p>Something else you might want to be able to do when communicating with another ghost is to pass references back and forth. For example, sometimes I want to write a conversation like this:</p>
+
+<code><pre>
+Alpha: Hey Beta, I'm hungry. Wanna go get food after this?
+Beta: Sure! I'm in the mood for [random food item], how about you?
+Alpha: Ooh, [food item that was chosen] sounds great. Let's do it!
+</pre></code>
+
+<p>In this case, I'd want to use a word group to select a random food item, rather than having it be a static dialogue. But if it's randomly selected, how can the other ghost say the same food item?</p>
+
+<p>It turns out, in most SHIORI that implement communication, you can send more references than just the one that selects a target. Using that, we can send any information we want.</p>
+
+<p>A very important note here: for compatibility reasons, there is a misalignment in the references here. When you send information via Reference1, the other ghost will receive it as Reference2. If you send it via Reference2, the other ghost will receive it as Reference3, etc. This can be a bit confusing, so be mindful when sending references here.</p>
+
+<p>Another note for YAYA users: YAYA as SHIORI has a default limit of 32 references that can be sent at once via communication. You likely won't need more than this, but if you do, you can adjust the setting <code>SHIORI3FW.RES_REF_MAX</code> in the ghost's config file.</p>
+
+<p>Anyway, here is a simple setup to communicate the above. Misaka is only included in the first example because Misaka does not appear to be able to send extra references, only receive them.</p>
+
+<p>Alpha:</p>
+<div id="ReferenceDemoA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1"
+}
+
+OnCommunicate
+{
+	if reference0 == "Beta"
+	{
+		if "GetFoodLater:2" _in_ reference1
+		{
+			"Ooh, %(reference2) sounds great. Let's do it!"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
+}
+
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("GetFoodLater:2"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Ooh, {Shiori.Reference[2]} sounds great. Let's do it!
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1"
+)
+
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Beta"] $(
+		if $[ $(Reference 1) =~ "GetFoodLater:2" ] $(
+			
+			echo "Ooh, $(Reference 2) sounds great. Let's do it!";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
+
+＊Beta「　GetFoodLater:2
+：Ooh, （Ｒ２） sounds great. Let's do it!
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+$OnTest;
+{$to=Beta}
+Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+Ooh, {$reference(2)} sounds great. Let's do it!
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="ReferenceDemoA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnCommunicate
+{
+	if reference0 == "Alpha"
+	{
+		if "GetFoodLater:1" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			_food = food
+			res_reference1 = _food
+			
+			"Sure! I'm in the mood for %(_food), how about you?\w8\w8\e GetFoodLater:2"
+		}
+	}
+}
+
+food
+{
+	"tacos"
+	"hamburgers"
+	"pizza"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("GetFoodLater:1"))
+{
+	%{
+		Shiori.ResponseReference.Add("Alpha");
+		local pick = food();
+		Shiori.ResponseReference.Add(pick);
+	}
+	Sure! I'm in the mood for {pick}, how about you?\w8\w8\e GetFoodLater:2
+}
+
+function food
+{
+	return Random.Select([
+		"tacos",
+		"hamburgers",
+		"pizza",
+	]);
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnCommunicate : $(
+	if $[ $(Reference 0) == "Alpha"] $(
+		if $[ $(Reference 1) =~ "GetFoodLater:1" ] $(
+			setstr System.Response.Reference0 Alpha;
+			setstr @food ${food};
+			setstr System.Response.Reference1 ${@food};
+			
+			echo "Sure! I'm in the mood for "${@food}", how about you?\w8\w8\e GetFoodLater:2";
+		);
+	);
+)
+
+food : tacos, hamburgers, pizza
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Alpha「　ConvoA:1
+＄Value0【タブ】Alpha
+＄Value1【タブ】（food）
+：Sure! I'm in the mood for （Value1）, how about you?\w8\w8\e GetFoodLater:2 //TODO check if this works lol
+
+＠food
+tacos
+hamburgers
+pizza
+</pre></code>
+</div>
+</div>
+
+<p>And as you can see, now Beta can select any food item, and Alpha will display it in their dialogue too. It isn't necessary for both ghosts to have the word group, the word group can be on one ghost's side and the selection can be sent between them.</p>
+
+<p>Just mind that if you wanted them to say the same chosen word again later in the conversation, you'd probably want to send it as Reference1 again rather than Reference2! This is, again, due to the misalignment in the SHIORI/3.0 specification.</p>
+
+<p>I will note that it is possible to use additional references like this in place of the conversation tags after <code>\e</code>. You could easily use an additional reference or two to store the conversation name and the place within the conversation. However, due to the misalignment, and the fact that some SHIORI (such as Misaka) are unable to send these references, it may be easier to use conversation tags as I've presented so far. It depends on your needs and how you want to write it!</p>
+
+
+<h3 id="using_references_in_order">Using references in order</h3>
+<p>An important note about the above. When you send references like this, you should <strong>use the reference numbers in order without skipping any</strong>. If you want to send additional information, you shouldn't use Reference5 before you have also filled References1-4 with information. Start with Reference1, then Reference2, Reference3, and so on. If you must use a later number for some reason, you should consider filling all the references before it with dummy values.</p>
+
+<p>The reason for this is that each SHIORI handles references a bit differently, and some of them make it tricky to skip around. To avoid issues with references being lost or not being cleaned up after the conversation ends, the best practice is to write them in order without skipping numbers.</p> //TODO check that bit about references being cleaned up
+
+<p>Some SHIORI may be able to handle skipping around numbers just fine, but it's best to set a good habit early so that you don't run into confusing bugs down the line.</p>
+
+
+<h2 id="keeping_text_in_the_balloon">Keeping text in the balloon</h2>
+<p>You'll have noticed by now one of the problems I mentioned at the start, which is that each time a ghost responds, whatever was in the balloon before is cleared. That makes it hard for users to follow along with the conversation. What can be done about this?</p>
+
+<p>There are a few approaches to help with this. I made one way back in 2021 which became a part of <a href="../template/x_template_yaya.html">X. Template</a>, but it was very cumbersome, complicated, fragile, and required both ghosts to use the same setup in order for it to work.</p>
+
+<p>However, I'm happy to say that I've devised a new method which is light and easy to implement, should work in any SHIORI, and doesn't require coordination across ghosts!</p>
+
+<p>The approach is very simple. <code>\C</code> (capital C) is a tag which, if placed at the start of a script, keeps the text from the previous script in the balloon and adds onto it. This on its own isn't enough to solve the issue though, because it's possible that another script could interrupt the conversation (such as if the user interacts with the ghost, or if they suddenly do a top of the hour announcement or other unrelated dialogue, etc.).</p>
+
+<p>There is a solution to this issue! It's actually very straightforward, although it only works in SSP. In <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnTranslate">OnTranslate</a>, reference1 contains information about what triggered the event. If it was triggered by communication, it will contain the string "communicate". Therefore, all we need is some code to check if reference1 is "communicate", and if so set a flag to show that we're currently in a conversation. If it's not "communicate", then unset the flag.</p>
+
+<p>If the flag is set, then at the start of OnCommunicate we want to output <code>\C</code> plus a linebreak or two (depending on what you usually use in your ghost), since we'll want space between the dialogues.</p>
+
+<p>Alpha:</p>
+<div id="OnTranslateCheck">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTranslate
+{
+	LastScriptWasCommunicate = 0
+	if reference1 == "communicate"; LastScriptWasCommunicate = 1
+}
+
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Initial dialogue\w8\w8\e ConvoA:1"
+}
+
+OnCommunicate
+{
+	if LastScriptWasCommunicate; "\C\n\n"
+	--
+	if reference0 == "Beta"
+	{
+		if "ConvoA:2" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"Very interesting\w8\w8\e ConvoA:3"
+		}
+		elseif "ConvoA:4" _in_ reference1
+		{
+			res_reference0 = "Beta"
+			
+			"That's nice\w8\w8\e ConvoA:5"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+function OnTranslate
+{
+	LastScriptWasCommunicate = 0;
+	if (Shiori.Reference[1] == "communicate") LastScriptWasCommunicate = 1;
+}	
+	
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Initial dialogue\w8\w8\e ConvoA:1
+}
+
+//In this case I've separated OnCommunicate to be able to add the \C\n\n tags without intruding on the talk blocks
+function OnCommunicate
+{
+	local talkstr = "";
+	talkstr += CommunicateTalk();
+	if (talkstr != "" && LastScriptWasCommunicate) talkstr = "\C\n\n" + talkstr;
+	return talkstr;
+}
+
+talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:2"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Very interesting\w8\w8\e ConvoA:3
+}
+
+talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("ConvoA:4"))
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	That's nice\w8\w8\e ConvoA:5
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+#As with OnCommunicate, it's very likely you'll be using middleware that has OnTranslate in it already, so you may need to incorporate this into what you have
+OnTranslate : $(
+	setstr LastScriptWasCommunicate 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr LastScriptWasCommunicate 1);
+)
+
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Initial dialogue\w8\w8\e ConvoA:1"
+)
+
+OnCommunicate : $(
+	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
+	
+	if $[ $(Reference 0) == "Beta"] $(
+		if $[ $(Reference 1) =~ "ConvoA:2" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "Very interesting\w8\w8\e ConvoA:3";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:4" ] $(
+			setstr System.Response.Reference0 Beta;
+			
+			echo "That's nice\w8\w8\e ConvoA:5";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTranslate
+（when、（compare、（Ｒ１）、communicate）、（set、LastScriptWasCommunicate、1）、（set、LastScriptWasCommunicate、0））
+
+＃This OnCommunicate code comes from the satori wiki https://soliton.sub.jp/satori/index.php?%E9%87%8C%E3%80%85%E3%81%AE%E5%86%85%E9%83%A8%E5%87%A6%E7%90%86%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6#off25a56
+＃It's used to customize the behavior of OnCommunicate without losing the default functionality
+＊OnCommunicate
+≫ユーザ「　（R1）【タブ】（R0）＝＝user
+＄void【タブ】（when、（LastScriptWasCommunicate）＝＝1、（set、スクリプトの一番頭、\C\n\n））
+≫（R0）「　（R1）
+≫「　（R1）
+＞COMMUNICATE該当なし
+
+＊OnTest
+＄Value0【タブ】Beta
+：Initial dialogue\w8\w8\e ConvoA:1
+
+＊Beta「　ConvoA:2
+＄Value0【タブ】Beta
+：Very interesting\w8\w8\e ConvoA:3
+
+＊Beta「　ConvoA:4
+＄Value0【タブ】Beta
+：That's nice\w8\w8\e ConvoA:5
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+//In Misaka's case, it's easier to just set the variable directly to the tags we want. It isn't necessary to do this way, I just think it's a bit cleaner.
+$OnTranslate; {$if ({$reference(1)}==communicate)};
+{$LastScriptWasCommunicate="\C\n\n"}
+
+$OnTranslate;
+{$LastScriptWasCommunicate=""}
+
+$OnTest;
+{$to=Beta}
+Initial dialogue\w8\w8\e ConvoA:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:2")})};
+{$to=Beta}
+{$LastScriptWasCommunicate}Very interesting\w8\w8\e ConvoA:3
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("ConvoA:4")})};
+{$to=Beta}
+{$LastScriptWasCommunicate}That's nice\w8\w8\e ConvoA:5
+</pre></code>
+</div>
+</div>
+
+<p>With this simple adjustment, each conversation will build up just like two characters in the same ghost are talking! The user can see every part of the conversation even after they've finished. If the dialogue happens to get interrupted, then it will clear the balloon and carry on without causing a broken display.</p>
+
+<p>There is one more issue to solve, which is that if multiple conversations happen in a row, it can cause the balloon not to reset when the user expects it to.</p>
+
+<!--TODO image example-->
+
+<p>To avoid this, I recommend that the first response by the receiving ghost (the one that did not initiate the conversation) start with a <code>\c</code> (lowercase c) tag, which will clear the balloon. That way, even if the <code>\C</code> (uppercase C) tag is added, the balloon is forcibly reset and it can proceed as normal.</p>
+
+<p>Beta:</p>
+<div id="ConvoTagDemoB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+	<button class="tablinks" onclick="pickTab(event, 'Misaka')">Misaka</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTranslate
+{
+	LastScriptWasCommunicate = 0
+	if reference1 == "communicate"; LastScriptWasCommunicate = 1
+}
+
+OnCommunicate
+{
+	if LastScriptWasCommunicate; "\C\n\n"
+	--
+	if reference0 == "Alpha"
+	{
+		if "ConvoA:1" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"\cInitial response\w8\w8\e ConvoA:2"
+		}
+		elseif "ConvoA:3" _in_ reference1
+		{
+			res_reference0 = "Alpha"
+			
+			"Indeed so\w8\w8\e ConvoA:4"
+		}
+		elseif "ConvoA:5" _in_ reference1
+		{
+			"Nice talking with you"
+		}
+	}
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+function OnTranslate
+{
+	LastScriptWasCommunicate = 0;
+	if (Shiori.Reference[1] == "communicate") LastScriptWasCommunicate = 1;
+}	
+
+//In this case I've separated OnCommunicate to be able to add the \C\n\n tags without intruding on the talk blocks
+function OnCommunicate
+{
+	local talkstr = "";
+	talkstr += CommunicateTalk();
+	if (talkstr != "" && LastScriptWasCommunicate) talkstr = "\C\n\n" + talkstr;
+	return talkstr;
+}
+
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:1"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Initial response\w8\w8\e ConvoA:2
+}
+
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:3"))
+{
+	%{Shiori.ResponseReference.Add("Alpha")}
+	Indeed so\w8\w8\e ConvoA:4
+}
+
+talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("ConvoA:5"))
+{
+	Nice talking with you
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+#As with OnCommunicate, it's very likely you'll be using middleware that has OnTranslate in it already, so you may need to incorporate this into what you have
+OnTranslate : $(
+	setstr LastScriptWasCommunicate 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr LastScriptWasCommunicate 1);
+)
+
+OnCommunicate : $(
+	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
+	
+	if $[ $(Reference 0) == "Alpha"] $(
+		if $[ $(Reference 1) =~ "ConvoA:1" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Initial response\w8\w8\e ConvoA:2";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:3" ] $(
+			setstr System.Response.Reference0 Alpha;
+			
+			echo "Indeed so\w8\w8\e ConvoA:4";
+		);
+		else if $[ $(Reference 1) =~ "ConvoA:5" ] $(
+			
+			echo "Nice talking with you";
+		);
+	);
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTranslate
+（when、（compare、（Ｒ１）、communicate）、（set、LastScriptWasCommunicate、1）、（set、LastScriptWasCommunicate、0））
+
+＃This OnCommunicate code comes from the satori wiki https://soliton.sub.jp/satori/index.php?%E9%87%8C%E3%80%85%E3%81%AE%E5%86%85%E9%83%A8%E5%87%A6%E7%90%86%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6#off25a56
+＃It's used to customize the behavior of OnCommunicate without losing the default functionality
+＊OnCommunicate
+≫ユーザ「　（R1）【タブ】（R0）＝＝user
+＄void【タブ】（when、（LastScriptWasCommunicate）＝＝1、（set、スクリプトの一番頭、\C\n\n））
+≫（R0）「　（R1）
+≫「　（R1）
+＞COMMUNICATE該当なし
+
+＊Alpha「　ConvoA:1
+＄Value0【タブ】Alpha
+：Initial response\w8\w8\e ConvoA:2
+
+＊Alpha「　ConvoA:3
+＄Value0【タブ】Alpha
+：Indeed so\w8\w8\e ConvoA:4
+
+＊Alpha「　ConvoA:5
+：Nice talking with you
+</pre></code>
+</div>
+
+<div class="tabcontent Misaka">
+<code><pre>
+//In Misaka's case, it's easier to just set the variable directly to the tags we want. It isn't necessary to do this way, I just think it's a bit cleaner.
+$OnTranslate; {$if ({$reference(1)}==communicate)};
+{$LastScriptWasCommunicate="\C\n\n"}
+
+$OnTranslate;
+{$LastScriptWasCommunicate=""}
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:1")})};
+{$to=Alpha}
+{$LastScriptWasCommunicate}Initial response\w8\w8\e ConvoA:2
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:3")})};
+{$to=Alpha}
+{$LastScriptWasCommunicate}Indeed so\w8\w8\e ConvoA:4
+
+$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("ConvoA:5")})};
+{$LastScriptWasCommunicate}Nice talking with you
+</pre></code>
+</div>
+</div>
+
+<p>That's it! With just a little bit of added code, and careful placement of a few <code>\c</code> (lowercase c) tags, you can have easily readable conversations. The other involved ghost doesn't even have to implement this system, it can be used asymmetrically.</p>
+
+<p>A note for ghosts with multiple characters: because <code>\c</code> is a per-character tag, if your ghost has multiple characters, you will need to make sure you apply <code>\c</code> to each of them to ensure their balloons clear appropriately. You can also use <code>\b[-1]</code> if you want to entirely hide a balloon. Depending on your ghost, it may make sense to create a function to use as a shortcut for this.</p>
+
+
+<h2 id="automating_basic_conversations">Automating basic conversations</h2>
+<p>Okay, so all the code above is fairly straightforward... but it's pretty tedious, right? It's bulky and there's a lot of copy and pasting, which is easy to mess up. Is there a way we can automate this and make it efficient?</p>
+
+<p>Yes, we can! I've created a sort of pseudo-standard and some free code you can use for this purpose. It can't be fully automated across all SHIORI, but I think most can do it, and those that can't should still be able to work with the standard. Here's what it looks like to write conversations with the automation.</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"Very interesting\w8\w8"
+	"That's nice\w8\w8"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"Very interesting\w8\w8"
+}
+
+Commu.Beta.ConvoA.1
+{
+	"That's nice\w8\w8"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Initial dialogue\w8\w8\e:commuconvo>ConvoA
+}
+
+talk Commu@Beta@ConvoA@0
+{
+	Very interesting\w8\w8
+}
+
+talk Commu@Beta@ConvoA@1
+{
+	That's nice\w8\w8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Initial dialogue\w8\w8\e:commuconvo>ConvoA"
+)
+
+commu.Beta.ConvoA.0 : "Very interesting\w8\w8"
+commu.Beta.ConvoA.1 : "That's nice\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Initial dialogue\w8\w8\e:commuconvo>ConvoA
+
+＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
+＊Commu.Beta.ConvoA.0
+：Very interesting\w8\w8
+
+＊Commu.Beta.ConvoA.1
+：That's nice\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"Initial response\w8\w8"
+	"Indeed so\w8\w8"
+	"Nice talking with you"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"Initial response\w8\w8"
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"Indeed so\w8\w8"
+}
+
+Commu.Alpha.ConvoA.2
+{
+	"Nice talking with you"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	Initial response\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@1
+{
+	Indeed so\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@2
+{
+	Nice talking with you
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "Initial response\w8\w8"
+commu.Alpha.ConvoA.1 : "Indeed so\w8\w8"
+commu.Alpha.ConvoA.2 : "Nice talking with you"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
+＊Commu.Alpha.ConvoA.0
+：Initial response\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：Indeed so\w8\w8
+
+＊Commu.Alpha.ConvoA.2
+：Nice talking with you
+</pre></code>
+</div>
+</div>
+
+<p><em>Much</em> lighter syntax for some of these, especially for the default YAYA version (we'll look at why there's an alternate version a bit later). I took inspiration from the way that chain dialogues are written in YAYA, and wanted to be able to write dialogues without having to write any checks at all. When either ghost runs out of responses, they will automatically stop the conversation. (For SHIORI which cannot implement the automation code, they may need to have some sort of handling to avoid sending a generic response when they receive a communication but have no further responses.)</p>
+
+<p>This setup only works for back-and-forth between two ghosts, but I think that covers most use cases, so I decided to focus on that and keep it simple.</p>
+
+<p>It's also worth noting that this setup isn't that much of a shortcut for Satori. It turns out, Satori has really slim and easy to use syntax for communication already! I mostly made the Satori version so that ghosts using Satori could use this communication system with ghosts that use other SHIORI. It may also save a bit of copy and pasting.</p>
+
+<p>Unfortunately, Misaka isn't able to replicate the automation. However, it can still respond to ghosts which use it (for the most part). There will be a section at the end of this guide with more details.</p>
+<!-- TODO if i have time... do i want to add misaka examples for stuff like branching? but it can't do references... -->
+
+
+<h3 id="basic_usage_of_the_automation">Basic usage of the automation</h3>
+<p>To start a communication with another ghost, you do it like you would normally in that SHIORI, but you also add a special tag after the end of your dialogue, after a <code>\e</code>. In all SHIORI, that tag looks like this: <code>:commuconvo>ConversationName</code></p>
+
+<p>Replace "ConversationName" with the name you want for the conversation. This name will be used as part of a function name for both ghosts, so make sure that it is valid to use in a function name. You should keep the following in mind when choosing a name:</p>
+
+<ul>
+	<li><p>You cannot use <code>:</code> or <code>&gt;</code>.</p></li>
+	<li><p>You cannot use spaces.</p></li>
+	<li><p>You cannot use most special characters (I won't write a specific list here since it will depend on the SHIORI).</p></li>
+	<li><p>You cannot use <code>.</code> when communicating with a ghost written in Aosora.</p></li>
+	<li><p>You cannot use <code>=</code> or <code>,</code> when communicating with a ghost written in Misaka.</p></li>
+	<li><p>You cannot use <code>_in_</code> when communicating with a ghost written in YAYA (e.g. a name like <code>frog_found_in_grocery_store</code> is invalid).</p></li>
+	<li><p>It's best to stick to only alphanumeric characters and underscores (although I think in most cases, names in Japanese will probably also be fine).</p></li>
+</ul>
+
+<p>This syntax takes inspiration from YAYA's chain syntax, although I made some modifications since Misaka is unable to parse certain characters. If it helps, you can think of the <code>&gt;</code> character as being like the "jump" syntax in Satori and Aosora, jumping you to a communication conversation.</p>
+
+<p>Because the automation code automatically checks which ghost you've received a communication from before you respond, you don't need to specify which ghost the conversation is for in the conversation name. If you communicate with two different ghosts and use the same conversation name for each, it will work just fine, as long as the ghosts have different sakura names. (e.g., you don't need to write "BetaConvo1" and "DeltaConvo1" to avoid names overlapping, you can just have a conversation for each ghost called "Convo1". Although I would recommend a more descriptive name!)</p>
+
+<p>When receiving communication from another ghost using this system (whether they initiated the conversation or are replying to what you sent), the automation code attempts to call a function named in a particular way. <em>In general</em> the name format is "Commu" + the name of the sakura of the ghost that you're receiving the communication from + the name of the conversation + the index of the conversation, with separators between each. However, the details are slightly different between SHIORI, so take a look these examples.</p>
+
+<p>YAYA is a little special and uses an array function:</p>
+<code>Commu.SakuraName.ConversationName : array</code>
+
+<p>YAYA also has an alternative formatting, which will be explained later:</p>
+<code>Commu.SakuraName.ConversationName.#</code>
+
+<p>Aosora uses <code>@</code> as separators because <code>.</code> cannot be used:</p>
+<code>Commu@SakuraName@ConversationName@#</code>
+
+<p>Kawari has "commu" in lowercase because it fits the formatting of CHIPS Template better:</p>
+<code>commu.SakuraName.ConversationName.#</code>
+
+<p>Satori is exactly the same as the YAYA alternative formatting:</p>
+<code>Commu.SakuraName.ConversationName.#</code>
+
+<p>For all of these, you would of course replace "SakuraName" with the actual sakura name of the ghost that sent the communication (and same with the conversation name). Some sakura names may have invalid characters in them, there are some notes later on about how to handle this.</p>
+
+<p>The <code>#</code> in each of these is just a placeholder for the index. The index starts at 0 and counts up by 1 each time this ghost responds. Each ghost has their own index, so each starts at 0 and counts up without skipping any numbers.</p>
+
+<p>For YAYA's default formatting in particular, a function with an array modifier is used instead. With this setup, all of the dialogues are contained in a single function, and there is no need to manually write an index. Each entry in the array is called by the index number of the conversation, even though you cannot see it.</p>
+
+<p>Let's see a longer sample conversation now, where the automation really shines, and you can see exactly how the basic usage works.</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup. \e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it? "
+	"The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day. "
+	"Harder with caffeine!"
+	"Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?"
+}
+
+Commu.Beta.ConvoA.1
+{
+	"The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day."
+}
+
+Commu.Beta.ConvoA.2
+{
+	"Harder with caffeine!"
+}
+
+Commu.Beta.ConvoA.3
+{
+	"Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{ Shiori.ResponseReference.Add("Beta"); }
+	
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+}
+
+talk Commu@Beta@ConvoA@0
+{
+	Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8
+}
+
+talk Commu@Beta@ConvoA@1
+{
+	The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8
+}
+
+talk Commu@Beta@ConvoA@2
+{
+	Harder with caffeine!\w8\w8
+}
+
+talk Commu@Beta@ConvoA@3
+{
+	Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+)
+
+commu.Beta.ConvoA.0 : "Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8"
+commu.Beta.ConvoA.1 : "The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8"
+commu.Beta.ConvoA.2 : "Harder with caffeine!\w8\w8"
+commu.Beta.ConvoA.3 : "Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>ConvoA
+
+＊Commu.Beta.ConvoA.0
+：Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?\w8\w8
+
+＊Commu.Beta.ConvoA.1
+：The inability to sleep can give you sleeping problems! It's better to avoid caffeine altogether and get good sleep every day.\w8\w8
+
+＊Commu.Beta.ConvoA.2
+：Harder with caffeine!\w8\w8
+
+＊Commu.Beta.ConvoA.3
+：Fine. While they're busy drinking mild poison, I'll be drinking my all natural, time tested black tea. Yum~\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cWow. That is a bold opinion. And objectively wrong."
+	"Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice."
+	"That's hard for some people."
+	"Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee."
+	"... You cannot be serious."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"\cWow. That is a bold opinion. And objectively wrong."
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice."
+}
+
+Commu.Alpha.ConvoA.2
+{
+	"That's hard for some people."
+}
+
+Commu.Alpha.ConvoA.3
+{
+	"Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee."
+}
+
+Commu.Alpha.ConvoA.4
+{
+	"... You cannot be serious."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	\cWow. That is a bold opinion. And objectively wrong.\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@1
+{
+	Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice. \w8\w8
+}
+
+talk Commu@Alpha@ConvoA@2
+{
+	That's hard for some people. \w8\w8
+}
+
+talk Commu@Alpha@ConvoA@3
+{
+	Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee. \w8\w8
+}
+
+talk Commu@Alpha@ConvoA@4
+{
+	... You cannot be serious.
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "\cWow. That is a bold opinion. And objectively wrong.\w8\w8"
+commu.Alpha.ConvoA.1 : "Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice.\w8\w8"
+commu.Alpha.ConvoA.2 : "That's hard for some people.\w8\w8"
+commu.Alpha.ConvoA.3 : "Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee.\w8\w8"
+commu.Alpha.ConvoA.4 : "... You cannot be serious."
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+：\cWow. That is a bold opinion. And objectively wrong.\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：Well, for a lot of people, the anti-sleepiness effects are pretty useful. And some of us just think it tastes nice.\w8\w8
+
+＊Commu.Alpha.ConvoA.2
+：That's hard for some people.\w8\w8
+
+＊Commu.Alpha.ConvoA.3
+：Again, objectively wrong. I could go into so many ways that you're wrong, but it's honestly not worth my time. Just leave people alone to enjoy their coffee.\w8\w8
+
+＊Commu.Alpha.ConvoA.4
+：... You cannot be serious.
+</pre></code>
+</div>
+</div>
+
+
+<h3 id="additional_capabilities">Additional capabilities</h3>
+<p>Making the syntax simple isn't the only trick the automation code has up its sleeve! There are a few other things we can do with it as well so that you don't lose any functionality, and to make a few things easier.</p>
+
+<h4 id="sending_references_through_the_automation">Sending references through the automation</h4>
+<p>As mentioned in the prior section on sending references, sometimes you want to exchange some sort of information between ghosts so that you can use it as part of the dialogue, etc. However, there were two problems: the first is that the misalignment of references can be confusing and easy to forget about, and the second is that if you wanted to send some information but not use it immediately, you'd have to save that information or continually send it back and forth. The automation code neatly solves both of these problems.</p>
+
+<p>First, the problem of misaligned references. Just as before, you can send references as normal. However, with the automation code, the receiving ghost will write the references in dialogue as <em>arguments</em> rather than writing the references directly. By doing it this way, the number of the reference and the number of the argument can be made to match.</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+}
+
+Commu.Beta.GetFoodLater : array
+{
+	"Ooh, %(_argv[1]) sounds great. Let's do it!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+}
+
+Commu.Beta.GetFoodLater.0
+{
+	"Ooh, %(_argv[1]) sounds great. Let's do it!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{Shiori.ResponseReference.Add("Beta")}
+	Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater
+}
+
+//Note that you have to add (arg) here to receive the argument. You can make it whatever name you like, of course.
+talk Commu@Beta@GetFoodLater@0(arg)
+{
+	Ooh, {arg[1]} sounds great. Let's do it!
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+#In Kawari's case, a global variable had to be used since there doesn't seem to be a way to send an argument to entries. I prefixed the name to avoid overwriting user variables, if you would like to change it I marked the place in the code where you can do so. //TODO actually do that lol
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+)
+
+commu.Beta.GetFoodLater.0 : "Ooh, "${CC.arg1}" sounds great. Lets do it!"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater
+
+＊Commu.Beta.GetFoodLater.0
+：Ooh, （Ａ１） sounds great. Let's do it!
+</pre></code>
+</div>
+</div>
+
+<!-- TODO \c needs added to these -->
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.GetFoodLater : array
+{
+	_food = food
+	if _argv[0] == 0; res_reference1 = _food //This quirk of YAYA's setup will be explained in the next section
+	"Sure! I'm in the mood for %(_food), how about you?\w8\w8"
+}
+
+food
+{
+	"tacos"
+	"hamburgers"
+	"pizza"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.GetFoodLater.0
+{
+	_food = food
+	res_reference1 = _food
+	"Sure! I'm in the mood for %(_food), how about you?\w8\w8"
+}
+
+food
+{
+	"tacos"
+	"hamburgers"
+	"pizza"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	%{
+		local pick = food();
+		Shiori.ResponseReference.Add(pick);
+	}
+	Sure! I'm in the mood for {pick}, how about you?\w8\w8
+}
+
+function food
+{
+	return Random.Select([
+		"tacos",
+		"hamburgers",
+		"pizza",
+	]);
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : (
+	$(setstr @food ${food})
+	$(setstr System.Response.Reference1 ${@food})
+	
+	"Sure! I'm in the mood for "${@food}", how about you?\w8\w8"
+)
+
+food : tacos, hamburgers, pizza
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+＄Value1【タブ】（food）
+：Sure! I'm in the mood for （Value1）, how about you?\w8\w8 //TODO check later lol, as above
+
+＠food
+tacos
+hamburgers
+pizza
+</pre></code>
+</div>
+</div>
+
+<p>As you can see, when you send information as Reference1, it will appear on the other ghost's end as argument 1, in whatever form arguments take. (Note the exception for Kawari, which uses global variables instead.)</p>
+
+<p>However, this isn't the only difference. The other helpful thing here is that, during a conversation, <strong>any references you add will persist until the conversation ends.</strong> The automation code automatically sends the received references back to the other ghost, and each ghost will continue to do this for the duration of the conversation. So if you specify something as Reference1, you can then refer back to Reference1 later and it will still hold the same value. Using this, you can easily build up a conversation in which multiple values are stored persistently and referred back to.</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	res_reference1 = patterned
+	res_reference2 = sibling
+	
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>ConvoA"
+}
+
+patterned
+{
+	"stripey"
+	"polka dot"
+	"plaid"
+	"checkered"
+}
+
+sibling
+{
+	"sibling"
+	"sister"
+	"brother"
+	"mother"
+	"father"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the %(_argv[1]) kind."
+	"That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!"
+	"My %(_argv[2]) will have to make do with glittery wrapping paper instead..."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	res_reference1 = patterned
+	res_reference2 = sibling
+	
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>ConvoA"
+}
+
+patterned
+{
+	"stripey"
+	"polka dot"
+	"plaid"
+	"checkered"
+}
+
+sibling
+{
+	"sibling"
+	"sister"
+	"brother"
+	"mother"
+	"father"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the %(_argv[1]) kind."
+}
+
+Commu.Beta.ConvoA.1
+{
+	"That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!"
+}
+
+Commu.Beta.ConvoA.2
+{
+	"My %(_argv[2]) will have to make do with glittery wrapping paper instead..."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{
+		Shiori.ResponseReference.Add("Beta");
+		
+		local lpatterned = patterned();
+		local lsibling = sibling();
+		Shiori.ResponseReference.Add(lpatterned);
+		Shiori.ResponseReference.Add(lsibling);
+	}
+	
+	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my %(lsibling)?\w8\w8\e:commuconvo>ConvoA
+}
+
+function patterned
+{
+	return Random.Select([
+		"stripey",
+		"polka dot",
+		"plaid",
+		"checkered",
+	]);
+}
+
+function sibling
+{
+	return Random.Select([
+		"sibling",
+		"sister",
+		"brother",
+		"mother",
+		"father",
+	]);
+}
+
+talk Commu@Beta@ConvoA@0(arg)
+{
+	Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the {arg[1]} kind.\w8\w8
+}
+
+talk Commu@Beta@ConvoA@1(arg)
+{
+	That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8
+}
+
+talk Commu@Beta@ConvoA@2(arg)
+{
+	My {arg[2]} will have to make do with glittery wrapping paper instead...
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	$(setstr @patterned ${patterned})
+	$(setstr @sibling ${sibling})
+	$(setstr System.Response.Reference1 ${@patterned})
+	$(setstr System.Response.Reference2 ${@sibling})
+	
+	Hey, remember how I said I wanted to get "${@patterned}" wrapping paper for that gift I'm giving my ${@sibling}?\w8\w8\e:commuconvo>ConvoA
+)
+
+patterned : stripey, "polka dot", plaid, checkered
+sibling : sibling, sister, brother, mother, father
+
+commu.Beta.ConvoA.0 : "Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the "${CC.arg1}" kind.\w8\w8"
+commu.Beta.ConvoA.1 : "That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8"
+commu.Beta.ConvoA.2 : "My "${CC.arg2}" will have to make do with glittery wrapping paper instead..."
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+＄Value1【タブ】（patterned）
+＄Value2【タブ】（sibling）
+：Hey, remember how I said I wanted to get （Value1） wrapping paper for that gift I'm giving my （Value2）?\w8\w8\e:commuconvo>ConvoA
+
+＠patterned
+stripey
+polka dot
+plaid
+checkered
+
+＠sibling
+sibling
+sister
+brother
+mother
+father
+
+＊Commu.Beta.ConvoA.0
+：Well, I couldn't find any anywhere. I looked high and low, in shop after shop, and they had all kinds of wrapping paper... but not the （Ａ１） kind.\w8\w8
+
+＊Commu.Beta.ConvoA.1
+：That's what I thought... but then I looked for it online, and someone's selling the stuff for really high prices!\w8\w8
+
+＊Commu.Beta.ConvoA.2
+：My （Ａ２） will have to make do with glittery wrapping paper instead...
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cYeah, it's all you talked about last time."
+	"Huh. I guess %(_argv[1]) wrapping paper must be in style this year?"
+	"Yikes, %(_argv[1]) scalpers!? What's the world coming to?"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"\cYeah, it's all you talked about last time."
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"Huh. I guess %(_argv[1]) wrapping paper must be in style this year?"
+}
+
+Commu.Alpha.ConvoA.2
+{
+	"Yikes, %(_argv[1]) scalpers!? What's the world coming to?"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0(arg)
+{
+	\cYeah, it's all you talked about last time.\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@1(arg)
+{
+	Huh. I guess {arg[1]} wrapping paper must be in style this year?\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@2(arg)
+{
+	Yikes, {arg[1]} scalpers!? What's the world coming to?
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "\cYeah, it's all you talked about last time.\w8\w8"
+commu.Alpha.ConvoA.1 : "Huh. I guess "${CC.arg1}" wrapping paper must be in style this year?\w8\w8"
+commu.Alpha.ConvoA.2 : "Yikes, "${CC.arg1}" scalpers!? What's the world coming to?\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+：\cYeah, it's all you talked about last time.\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：Huh. I guess （Ａ１） wrapping paper must be in style this year?\w8\w8
+
+＊Commu.Alpha.ConvoA.2
+：Yikes, （Ａ１） scalpers!? What's the world coming to?\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>I will note again, <a href="#using_references_in_order">as I did above</a>, that you should use references in order and not skip numbers.</p>
+
+
+<h5 id="special_considerations_for_yaya">Special considerations for YAYA</h5>
+<p>You will have noticed in the above sections that I provided two versions of the syntax for YAYA. Why is that?</p>
+
+<p>Well, it's because YAYA has an additional complication when sending references. YAYA is a SHIORI where you write multiple dialogues in one function, instead of having them in discrete "blocks". This makes it great for quickly creating pools of dialogue, especially in cases where you want parts of that dialogue to be sectioned off based on some condition. It also means that YAYA can have the slimmest syntax with this automation code, because we can write one array function and list dialogues in it without needing to write any additional checks. But it does have a major drawback that is relevant here.</p>
+
+<p><strong>In YAYA, you <em>cannot</em> affix a variable change to a specific dialogue without taking additional steps.</strong> All of the code in a function is executed first, and <em>then</em> a dialogue is selected from all available "output candidates". This separation is a key principle to keep in mind when using YAYA, because it dictates how certain things need to be structured.</p>
+
+<p>Normally, it's possible to get around this by using the <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_raise,event_name,r0,r1,r2..._">\![raise]</a> tag to raise a separate event that does the variable change. Because the <code>\![raise]</code> tag is executed <em>by the baseware</em> and not by YAYA, it is only executed when the baseware reaches that tag while playing out that script. So, the variable change only happens if that dialogue is chosen.</p>
+
+<p>This is easier to visualize if you use an <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_embed,event_name,r0,r1,r2..._">\![embed]</a> tag and watch the script log. Embed tags are similar to raise tags, but they are made to embed the results of certain operations (like the property system) in dialogue. They're useful here because you can visibly see in SSP's script log the moment that the embed tag is executed.</p>
+
+<code><pre>
+OnTest
+{
+	"The current value of demo is %(demo).\w8\w8 \![embed,OnEmbedDemo].\w8\w8 The value changed when the embed tag was reached."
+}
+
+OnEmbedDemo
+{
+	demo++
+	"Now, it is %(demo)"
+}
+</pre></code>
+
+<img src="back-and-forth_conversations/embed_tag_execution_timing.gif" alt="The above script is executed. Separate entries appear in SSP's script log for the script in OnTest and the fragment in OnEmbedDemo. The fragment only appears at the moment the embed tag is reached.">
+
+<p>However, using a raise tag won't work in the case of communication because the <code>res_reference</code> variables are a bit special. If you try to raise a separate function, you will find that the values are not sent properly, and in some cases might not even be cleared properly, resulting in kind of a mess.</p> //TODO it'd be good to verify this
+
+<p>I came up with two solutions for this problem. The first is that, since the argument numbers are made to match the reference numbers, that means <code>_argv[0]</code> doesn't actually contain anything. It's blank, because the actual reference0 is taken up by the ghost name. So, in <em>YAYA only,</em> I made argument 0 contain the index number of which response will be chosen. With this information, we can write a check that only sets the <code>res_reference</code> variable when that specific part of the conversation is reached.</p>
+
+<p>Alpha:</p>
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+}
+
+groceryshopping
+{
+	"grocery shopping"
+	"to the recycling center"
+	"rake leaves"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"I was thinking we could do something"
+	if _argv[0] == 1; res_reference1 = groceryshopping
+	"We could go %(res_reference1)!"
+	"Yeah, but it's way more boring that"
+	"Aw, c'mon!"
+}
+</pre></code>
+
+<p>Beta:</p>
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cNot really, why?"
+	"Such as?"
+	"Oh... can't you go %(_argv[1]) yourself?"
+	"Uh huh... actually, I just remembered I have another commitment tomorrow, so you're on your own. Sorry."
+}
+</pre></code>
+
+<p>Alternatively, you can also set all the references up front, and refer to them later since they persist through the conversation.</p>
+
+<p>Alpha:</p>
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	res_reference1 = groceryshopping
+	
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+}
+
+groceryshopping
+{
+	"grocery shopping"
+	"to the recycling center"
+	"rake leaves"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"I was thinking we could do something fun~"
+	"We could go %(res_reference1)!"
+	"Yeah, but it's way more boring that way."
+	"Aw, c'mon!"
+}
+</pre></code>
+
+<p>Beta:</p>
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cNot really, why?"
+	"Such as?"
+	"Oh... can't you go %(_argv[1]) yourself?"
+	"Uh huh... actually, I just remembered I have another commitment tomorrow, so you're on your own. Sorry."
+}
+</pre></code>
+
+<!-- TODO maybe adjust the wording here because i realized that you don't have to do this with _argv[0] but you also can -->
+
+<p>However, I think this solution can be a bit hard to follow. If you like this formatting and this solution makes sense to you, go ahead and use it. But if you find this confusing or difficult to use, that's where the alternate formatting comes in.</p>
+
+<p>Simply put, I gave the YAYA setup the option to behave more like the other SHIORI. If you write function names with the correct formatting, those will be prioritized and called instead. And since they are discrete functions, it's easy to set references in them without additional checks.</p>
+
+<p>Alpha:</p>
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+}
+
+groceryshopping
+{
+	"grocery shopping"
+	"to the recycling center"
+	"rake leaves"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"I was thinking we could do something fun~"
+}
+
+Commu.Beta.ConvoA.1
+{
+	res_reference1 = groceryshopping
+	
+	"We could go %(res_reference1)!"
+}
+
+Commu.Beta.ConvoA.2
+{
+	"Yeah, but it's way more boring that way."
+}
+
+Commu.Beta.ConvoA.3
+{
+	"Aw, c'mon!"
+}
+</pre></code>
+
+<p>Beta:</p>
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"\cNot really, why?"
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"Such as?"
+}
+
+Commu.Alpha.ConvoA.2
+{
+	"Oh... can't you go %(_argv[1]) yourself?"
+}
+
+Commu.Alpha.ConvoA.3
+{
+	"Uh huh... actually, I just remembered I have another commitment tomorrow, so you're on your own. Sorry."
+}
+</pre></code>
+
+<p>In general, I recommend the array function formatting if you're not going to be using references, and the discrete functions formatting if you're going to be using references. However, you can use whichever is comfortable for you at any time.</p>
+
+<p>In addition, you can mix and match the formatting, though it does require you to be aware of the array index.</p>
+
+<p>For example, say that you're writing a conversation where your ghost has 5 responses, and you want the 3rd response to set a variable. You'd prefer to use the quick formatting, but you want to use the discrete formatting for <em>just</em> the dialogue that needs to set a variable. This is possible, because both types of functions can exist at the same time. The discrete functions are called first if they exist, and if not, it will attempt to call the array second. That means you can create a setup like this:</p>
+
+<p>Alpha:</p>
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>ConvoA"
+}
+
+groceryshopping
+{
+	"grocery shopping"
+	"to the recycling center"
+	"rake leaves"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"I was thinking we could do something fun~"
+	"" //Dummy entry, this is array index 1
+	"Yeah, but it's way more boring that way."
+	"Aw, c'mon!"
+}
+
+//This gets the number 1 because it is overriding array index 1
+Commu.Beta.ConvoA.1
+{
+	res_reference1 = groceryshopping
+	
+	"We could go %(res_reference1)!"
+}
+</pre></code>
+
+<p>Beta:</p>
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cNot really, why?"
+	"Such as?"
+	"Oh... can't you go %(_argv[1]) yourself?"
+	"Uh huh... actually, I just remembered I have another commitment tomorrow, so you're on your own. Sorry."
+}
+</pre></code>
+
+<p>The important thing to pay attention to here is the blank string in the array function. You <em>must</em> have a placeholder where the omitted dialogue would be, otherwise the rest of your array will be offset and a dialogue will be skipped. Do not miss this.</p>
+
+<p>And of course, mind that the discrete functions have priority. If you write something like this...</p>
+
+<p>Alpha:</p>
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"Yeah, not too hot and not too cool."
+	"The forecast said it should stay nice for a few more days!"
+}
+</pre></code>
+
+<p>Beta:</p>
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it."
+	"That does sound nice, I'll have to see if I can pry myself away from my work."
+	"I'll try to make some time soon!"
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"Some other dialogue"
+}
+</pre></code>
+
+<p>The dialogue <code>That does sound nice, I'll have to see if I can pry myself away from my work.</code> will never be seen because the discrete function takes priority and is displayed instead.</p>
+
+<p>If you find that all confusing, don't worry about it. You really do not need to mix and match these functions, I just wanted to illustrate that you can. As I said, I recommend writing with the array functions if you're not using references, and discrete functions if you are. You can also opt to only use the discrete functions if you find that easier and more consistent to follow. Whatever makes sense to you.</p>
+
+
+<h4 id="branching_with_the_automation">Branching with the automation</h4>
+<p>The automation code supports branching as well. To start down a branch, just write a new tag to start it as a new conversation. The automation code will start down the new branch and discard the tag left over from the previous conversation. Any references from the conversation that you branched from will be carried over and can continue to be used.</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	res_reference1 = food
+	
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>ConvoA"
+}
+
+food
+{
+	"pizza"
+	"burgers"
+	"sushi"
+	"tacos"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"Success!"
+	"You'll see~"
+}
+
+Commu.Beta.ConvoABranch : array
+{
+	"Oh oops, I forgot about your book club! ... Are you sure they wouldn't want %(_argv[0]) too? I could send you with plenty of extra~"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	res_reference1 = food
+	
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>ConvoA"
+}
+
+food
+{
+	"pizza"
+	"burgers"
+	"sushi"
+	"tacos"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"Success!"
+}
+
+Commu.Beta.ConvoA.1
+{
+	"You'll see~"
+}
+
+Commu.Beta.ConvoABranch.0
+{
+	"Oh oops, I forgot about your book club! ... Are you sure they wouldn't want %(_argv[1]) too? I could send you with plenty of extra~"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{
+		Shiori.ResponseReference.Add("Beta");
+		local lfood = food();
+		Shiori.ResponseReference.Add(lfood);
+	}
+	
+	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\w8\w8\e:commuconvo>ConvoA
+}
+
+function food
+{
+	return Random.Select([
+		"pizza",
+		"burgers",
+		"sushi",
+		"tacos",
+	]);
+}
+
+talk Commu@Beta@ConvoABranch@0(arg)
+{
+	Oh oops, I forgot about your book club! ... Are you sure they wouldn't want {arg[1]} too? I could send you with plenty of extra~\w8\w8
+}
+
+talk Commu@Beta@ConvoA@0
+{
+	Success!\w8\w8
+}
+
+talk Commu@Beta@ConvoA@1
+{
+	You'll see~
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	$(setstr @food ${food})
+	$(setstr System.Response.Reference1 ${@food})
+	
+	Hey, wanna go get something to eat after this? I'm in the mood for "${@food}".\w8\w8\e:commuconvo>ConvoA
+)
+
+food : pizza, burgers, sushi, tacos
+
+commu.Beta.ConvoA.0 : "Success!\w8\w8"
+commu.Beta.ConvoA.1 : "You'll see~"
+
+commu.Beta.ConvoABranch.0 : "Oh oops, I forgot about your book club! ... Are you sure they wouldn't want "${CC.arg1}" too? I could send you with plenty of extra~\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+＄Value1【タブ】（food）
+：Hey, wanna go get something to eat after this? I'm in the mood for （Value1）.\w8\w8\e:commuconvo>ConvoA
+
+＠food
+pizza
+burgers
+sushi
+tacos
+
+＊Commu.Beta.ConvoA.0
+：Success!\w8\w8
+
+＊Commu.Beta.ConvoA.1
+：You'll see~
+
+＊Commu.Beta.ConvoABranch.0
+：Oh oops, I forgot about your book club! ... Are you sure they wouldn't want （Ａ１） too? I could send you with plenty of extra~\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	if weekday == 4
+	{
+		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>ConvoABranch"
+	}
+	else
+	{
+		"\cSure, why not?"
+	}
+	"What's that all about? We're getting \f[italic,1]good\f[italic,default] %(_argv[1]), right?"
+}
+
+Commu.Alpha.ConvoABranch : array
+{
+	"Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	if weekday == 4
+	{
+		"\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvu>ConvoABranch"
+	}
+	else
+	{
+		"\cSure, why not?"
+	}
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"What's that all about? We're getting \f[italic,1]good\f[italic,default] %(_argv[1]), right?"
+}
+
+Commu.Alpha.ConvoABranch.0
+{
+	"Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	>ConvoAThursday : Time.GetNowDayOfWeek() == 4;
+	>ConvoAOtherDay
+}
+
+talk ConvoAThursday
+{
+	\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch
+}
+
+talk Commu@Alpha@ConvoABranch@0
+{
+	Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though.
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : $(
+	if $[$(date %w) == 4] "\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch"
+	else "\cSure, why not?\w8\w8"
+)
+
+commu.Alpha.ConvoA.1 : "What's that all about? We're getting \f[italic,1]good\f[italic,default] "${CC.arg1}", right?\w8\w8"
+
+commu.Alpha.ConvoABranch.0 : "Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though."
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+＃TODO this absolutely has to be tested lol
+＞ConvoAThursday【タブ】（現在曜日）＝＝木
+＞ConvoAOtherDay
+
+＊ConvoAThursday
+：\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>ConvoABranch
+
+＊Commu.Alpha.ConvoABranch.0
+：Nah, that's alright. Snacks are decided in advance based on the theme of the book, so food is already settled. Thanks for the offer though.
+
+＊ConvoAOtherDay
+：\cSure, why not?\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+What's that all about? We're getting \f[italic,1]good\f[italic,default] （Ａ１）, right?\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Note that each SHIORI approaches doing a selection at random a little differently. In particular, watch out if you're using YAYA since just adding brackets in an array function won't actually cause it to select randomly from the options, you have to specify that it should be a random selection. (This is another case where the discrete function formatting may be easier to use.)</p>
+
+<p>Alpha:</p>
+<div id="AutomationA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA : array
+{
+	"But I got a better fortune teller this time, I swear!"
+	"Aw..."
+}
+
+Commu.Beta.ConvoABlue : array
+{
+	"Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!"
+}
+
+Commu.Beta.ConvoARed : array
+{
+	"Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position."
+}
+
+Commu.Beta.ConvoAGreen : array
+{
+	"Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself."
+}
+
+Commu.Beta.ConvoAYellow : array
+{
+	"A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>ConvoA"
+}
+
+Commu.Beta.ConvoA.0
+{
+	"But I got a better fortune teller this time, I swear!"
+}
+
+Commu.Beta.ConvoA.1
+{
+	"Aw..."
+}
+
+Commu.Beta.ConvoABlue.0
+{
+	"Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!"
+}
+
+Commu.Beta.ConvoARed.0
+{
+	"Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position."
+}
+
+Commu.Beta.ConvoAGreen.0
+{
+	"Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself."
+}
+
+Commu.Beta.ConvoAYellow.0
+{
+	"A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious."
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk OnTest
+{
+	%{ Shiori.ResponseReference.Add("Beta"); }
+	
+	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+}
+
+talk Commu@Beta@ConvoA@0
+{
+	But I got a better fortune teller this time, I swear!\w8\w8
+}
+
+talk Commu@Beta@ConvoA@1
+{
+	Aw...
+}
+
+talk Commu@Beta@ConvoABlue@0
+{
+	Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8
+}
+
+talk Commu@Beta@ConvoARed@0
+{
+	Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8
+}
+
+talk Commu@Beta@ConvoAGreen@0
+{
+	Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8
+}
+
+talk Commu@Beta@ConvoAYellow@0
+{
+	A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTest : (
+	$(setstr System.Response.Reference0 Beta)
+	
+	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+)
+
+commu.Beta.ConvoA.0 : "But I got a better fortune teller this time, I swear!\w8\w8"
+commu.Beta.ConvoA.1 : "Aw..."
+
+commu.Beta.ConvoABlue.0 : "Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8"
+commu.Beta.ConvoARed.0 : "Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8"
+commu.Beta.ConvoAGreen.0 : "Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8"
+commu.Beta.ConvoAYellow.0 : "A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊OnTest
+＄Value0【タブ】Beta
+：Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+
+＊Commu.Beta.ConvoA.0
+：But I got a better fortune teller this time, I swear!\w8\w8
+
+＊Commu.Beta.ConvoA.1
+：Aw...
+
+＊Commu.Beta.ConvoABlue.0
+：Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8
+
+＊Commu.Beta.ConvoARed.0
+：Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8
+
+＊Commu.Beta.ConvoAGreen.0
+：Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8
+
+＊Commu.Beta.ConvoAYellow.0
+：A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8
+</pre></code>
+</div>
+</div>
+
+<p>Beta:</p>
+<div id="AutomationB">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	random : {
+		"\cHm... how about blue?\e:commuconvo>ConvoABlue"
+		"\cLet's go with red.\e:commuconvo>ConvoARed"
+		"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+		"\cNo thanks, your fortunes are always weird."
+	}
+	"No way. Not happening."
+}
+
+Commu.Alpha.ConvoABlue : array
+{
+	"Ha! Move? Me? No way."
+}
+
+Commu.Alpha.ConvoARed : array
+{
+	"Whaaaat!?"
+}
+
+Commu.Alpha.ConvoAGreen : array
+{
+	"... Huh?"
+}
+
+Commu.Alpha.ConvoAYellow : array
+{
+	"S-s-snakes!? No way, I'm not facing any snakes!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"\cHm... how about blue?\e:commuconvo>ConvoABlue"
+	"\cLet's go with red.\e:commuconvo>ConvoARed"
+	"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+	"\cNo thanks, your fortunes are always weird."
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"No way. Not happening."
+}
+
+Commu.Alpha.ConvoABlue.0
+{
+	"Ha! Move? Me? No way."
+}
+
+Commu.Alpha.ConvoARed.0
+{
+	"Whaaaat!?"
+}
+
+Commu.Alpha.ConvoAGreen.0
+{
+	"... Huh?"
+}
+
+Commu.Alpha.ConvoAYellow.0
+{
+	"S-s-snakes!? No way, I'm not facing any snakes!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cNo thanks, your fortunes are always weird.\w8\w8
+}
+
+talk Commu@Alpha@ConvoABlue@0
+{
+	Ha! Move? Me? No way.
+}
+
+talk Commu@Alpha@ConvoARed@0
+{
+	Whaaaat!?
+}
+
+talk Commu@Alpha@ConvoAGreen@0
+{
+	... Huh?
+}
+
+talk Commu@Alpha@ConvoAYellow@0
+{
+	S-s-snakes!? No way, I'm not facing any snakes!
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue"
+commu.Alpha.ConvoA.0 : "\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed"
+commu.Alpha.ConvoA.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen"
+commu.Alpha.ConvoA.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow"
+commu.Alpha.ConvoA.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
+
+commu.Alpha.ConvoABlue.0 : "Ha! Move? Me? No way."
+commu.Alpha.ConvoARed.0 : "Whaaaat!?"
+commu.Alpha.ConvoAGreen.0 : "... Huh?"
+commu.Alpha.ConvoAYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
+
+commu.Alpha.ConvoA.0 : "No way. Not happening.\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+：\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+
+＊Commu.Alpha.ConvoA.0
+：\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+
+＊Commu.Alpha.ConvoA.0
+：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+
+＊Commu.Alpha.ConvoA.0
+：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+
+＊Commu.Alpha.ConvoA.0
+：\cNo thanks, your fortunes are always weird.\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：No way. Not happening.\w8\w8
+
+＊Commu.Alpha.ConvoABlue.0
+：Ha! Move? Me? No way.
+
+＊Commu.Alpha.ConvoARed.0
+：Whaaaat!?
+
+＊Commu.Alpha.ConvoAGreen.0
+：... Huh?
+
+＊Commu.Alpha.ConvoAYellow.0
+：S-s-snakes!? No way, I'm not facing any snakes!
+</pre></code>
+</div>
+</div>
+
+
+
+<p>Write as many branches as your heart desires! Just mind that every time you start a conversation, the index starts at 0. That means you cannot branch out to a new conversation, and then return to the old one at the place you left it.</p>
+
+
+<h4 id="chains_for_yaya">Chains (for YAYA)</h4>
+<p>A special note for YAYA about chains. If you wanted to start a communication dialogue that is also a chain (meaning your ghost will talk about this conversation later, or start a new conversation, etc.), you can do that. Such a feature might be prone to buggy behavior if you're not careful with it, but I will note it for those curious.</p>
+
+<!-- TODO I don't like calling these tags... -->
+<p>In YAYA, chains are started by placing the tag <code>:chain=</code> in a dialogue (usually immediately after <code>\e</code>) and then a chain name). This will conflict with the automation code, unless you write it in a very specific way.</p>
+
+<p>In the <em>first dialogue which starts a conversation</em> you can write the automation code's tag first, then the character 0x01, and then the chain syntax. As will be shown in a later section, the automation code only considers characters written between its tag and a 0x01 that comes after it (if present).</p>
+
+<p>Normally this 0x01 character is placed automatically by the automation code in all dialogues other than the initial one, but if you place one yourself, you can sneak in whatever else you want after it in the string. In YAYA you can easily write this character with <code>%(C_BYTE1)</code>, which would give you something like this:</p>
+
+<code><pre>
+OnTest
+{
+	res_reference0 = "Beta"
+	
+	//TODO double check this lol
+	"Initial conversation with Beta\e:commuconvo>ChainConvo1%(C_BYTE1):chain=BetaCommuChain"
+}
+
+BetaCommuChain
+{{CHAIN
+	res_reference0 = "Beta"
+	
+	"Second conversation with Beta after some time has passed.\e:commuconvo>ChainConvo2"
+}}CHAIN
+</pre></code>
+
+<p>You may run into issues with this, such as if the target ghost got closed before the chain dialogue could occur, but it may be something interesting to play around with anyway.</p>
+
+<p>Other SHIORI that have chain functionality should also be able to create chains, but only YAYA is listed here because it's the only one I know that puts the chain syntax in the string itself, and thus requires special attention.</p>
+
+
+<h3 id="implementing_the_automation">Implementing the automation</h3>
+<p>You can obtain the code itself here:</p>
+<ul>
+	<li><p><a href="TODO">YAYA version</a></p></li>
+	<li><p><a href="TODO">Aosora version</a></p></li>
+	<li><p><a href="TODO">Kawari version</a></p></li>
+	<li><p><a href="TODO">Satori version</a></p></li>
+</ul>
+
+<p>The automation code can be added into OnCommunicate, and can be used alongside other communication code that you already have. This automation only takes over if the <code>:commuconvo></code> tag is found in a script.</p>
+
+<p>To get the full effect of not clearing the balloon between each response, there is also a part to be inserted into OnTranslate.</p>
+
+
+<h4 id="customizations_to_the_automation_code">Customizations to the automation code</h4>
+<p>As mentioned in a prior section, there is a place in the automation code where you can handle sakura names that have illegal characters. This is done by checking for names that would cause issues, and replacing them with something else. By default, I set it up to replace any spaces with underscores, but you can make any changes you need.</p>
+
+<p>There is also a place where you can customize the naming scheme of the functions that the code calls (and in Kawari's case, the name of the global variables used for references) if you prefer. Just look for the comments in the code that indicate where these edits can be made.</p>
+
+
+<h4 id="versioning">Versioning</h4>
+<p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So v1.0.0_Y03 and v1.0.0_A05 have the same capabilities (bugs notwithstanding), but the Aosora version has received 2 additional SHIORI version specific patches than the YAYA version.</p>
+<!-- TODO decide about that version numbering cuz it's a little ugly... -->
+
+
+<h4 id="other_shiori_implementations">Other SHIORI implementations</h4>
+<p>The automation is not limited to just the SHIORI that I've set it up for! Other SHIORI can implement it if they have the necessary functions.</p>
+
+<p>To be able to automate the communication, your SHIORI of choice needs to have:</p>
+
+<ul>
+	<li><p>The ability to split strings.</p></li>
+	<li><p>The ability to call a function with an arbitrary name.</p></li>
+	<li><p>Ideally, the ability to tell if said function is empty before calling it.</p></li>
+	<li><p>Ideally, the ability to replace substrings.</p></li>
+	<li><p>Ideally, the ability to write 0x01.</p></li>
+	<li><p>Ideally, the ability to create loops.</p></li>
+</ul>
+
+<p>Furthermore, your SHIORI of choice needs to support certain communication features.</p>
+
+<p>Your SHIORI of choice <em>must</em> be able to send communication to another ghost. This is an absolute necessity; if you cannot do this, you cannot communicate at all. All of the commonly-used SHIORI support this, but more obscure SHIORI may not.</p>
+
+<p>Ideally, your SHIORI of choice should also support sending additional references. If it cannot do this, then like with Misaka, you will not have the ability to send references. You should be able to receive them from other ghosts, but won't be able to send any of your own.</p>
+
+
+<h3 id="technical_details_of_the_specification">Technical details of the specification</h3>
+<!-- TODO maybe rename it elsewhere in the document from standard to specification -->
+<p>It's worth mentioning again that this is not an official specification, it's just something that I made and which you can choose to implement in your ghost.</p>
+
+<h4 id="anatomy_of_the_tags">Anatomy of the tags</h4>
+<p>When starting a conversation, you write a tag like this: <code>:commuconvo>ConversationName</code></p>
+
+<p>For most users, this is all they need to worry about. However, for certain SHIORI which cannot implement the automation (such as Misaka) or for others who are interested in creating automation code for other SHIORI, there is a little more to know about it.</p>
+
+<p>Every single dialogue in the conversation will have these tags appended to the end of the dialogue, but this is handled by the automation code so that the user does not have to write it repeatedly. The version that is sent by the automation code looks like this:</p>
+
+<code>:commuconvo>ConversationName:#[0x01]</code>
+
+<p>The [0x01] is of course the actual character 0x01. This is used to indicate the end of the tag. Any further text after this point should be ignored by the automation code.</p>
+
+<p>The # is an integer representing the <strong>shared index</strong>. I talked before about how each ghost has its own index for the dialogue which counts up from 0. <em>This index is not the same as those indexes.</em> Those <strong>local indexes</strong> are derived from this shared index with a bit of math.</p>
+
+<p>Unlike the local indexes, the shared index increments by 1 each time either ghost responds. It starts at 0 with the ghost that initiates the conversation, and when the other ghost responds it makes the index 1. When the first ghost replies, the index becomes 2, and so on. The shared index is a count of the responses of <em>both</em> ghosts in the conversation, unlike the local indexes which only count <em>that ghost's</em> responses.</p>
+
+<p>The local indexes were created to make it simpler for devs to write the numbers, without having to worry about whether they are on even numbers or odd numbers. They simply start from 0 and count up by 1 each time, no matter the circumstance.</p>
+
+<p>It's important to note that devs are not required to write the index number when initiating a conversation. <strong>If no index is given, the index must be assumed to be 0, and the automation code should add an index and start it at 1.</strong> Users can write the index for the initial dialogue if they prefer, but it should not be necessary.</p>
+
+<p>Similarly, the character 0x01 is <strong>not strictly required</strong>. It is good to include it if possible, but it is only a necessity if there is other data after the tag which should be ignored.</p>
+
+<p>Because <code>&gt;</code> and <code>:</code> are forbidden in conversation names, these can be assumed as delimiters that indicate where the conversation name begins, and where it ends and the index number is listed afterwards (if applicable).</p>
+
+<p>To avoid confounding factors, text before <code>:commuconvo></code> should be discarded, then text after 0x01 should be discarded, and finally what remains can be processed. Because there may be multiple of the special tags in a string (such as when branching), it's important to write this carefully to avoid processing the wrong string. Refer to the existing automation code for examples.</p>
+
+
+<h4 id="using_the_specification_without_automation">Using the specification without automation</h4>
+<p>This is mostly for Misaka, and other SHIORI like it, which are able to send and receive communication but do not have the necessary functions to automate the process.</p>
+
+<p>It is still possible to respond manually to any communications received from a ghost using the automation code. I tried to keep the syntax easy to understand to make this simple, but when sending a communication back, you must keep in mind that it has to be formatted in a certain way.</p>
+
+<!-- TODO EXAMPLE CODE WITH MISAKA AND OTHER SHIORI -->
+
+<p>As you can see here, you have to include the conversation tag after every dialogue, and you must <em>also</em> indicate the shared index number for the conversation (except for the initial dialogue, where it will be inferred as 0).</p>
+
+<p>It is not necessary to write the 0x01 character at the end of the dialogue unless you are writing some other text after the tag that should be ignored by the automation code.</p>
+
+<p>If your SHIORI of choice supports sending additional references, then you may need to send references back and forth manually if the conversation requires them. Keep in mind the reference misalignment if you do this. If you're working with another developer, it's probably a good idea to talk with them and make sure you're both on the same page about what references you need, and if it's necessary for them to persist through the conversation.</p>
+
+<p>And finally, keep in mind that if you have conversation branches, you will end up with two tags in a dialogue to check for! With some careful planning, you can put in checks for the branch dialogue first, and only go to the normal non-branch dialogue if the branch was not taken.</p>
+
+<!-- TODO EXAMPLE CODE WITH MISAKA AND OTHER SHIORI -->
+
+<p>While I can't provide automation code for Misaka, I will at least provide a setup that works with the standard, and includes the other improvements to communication talked about in this guide.</p>
+
+<ul>
+	<li><p><a href="TODO">Misaka communication code</a></p></li>
+</ul>
+
+
+<h2 id="and_finally">And finally...</h2>
+<p>Let me know if you run into any bugs or other weirdness! Especially let me know if any of the example code used in this guide is incorrect. I've done my best to test it all, but with 5 SHIORI to wrangle, it's possible something has slipped through the cracks.</p>
+
+<p>Although I basically never write this style of communication right now, there was a time when I wanted to write a lot of it, and was mainly stopped by how incredibly tedious I found it. This is evidenced by <a href="../tool/commuhelper.html">the fact I made a whole tool to help automate it</a>. I thought a lot about trying to update and expand that tool as the years went on, but because it's for YAYA only and extremely rigid, I decided it would be better to try and imagine something completely new that would make life easy, and would work for cross-SHIORI communication.</p>
+
+<p>I hope that what I've provided here will make communication clear and easy to understand, and that the automation will make it fun to write! Best of luck to you with whatever you're making, and if you have any questions about the automation code or the guide, feel free to ask me about it.</p>
+
+</article>
+
+<footer><div id="footer" class="footer"></div></footer>
+
+<script src="../scripts/misc.js"></script>
+
+<script src="../scripts/navbar.js"></script>
+<script src="../scripts/footer.js"></script>
+<script>var item_tags = null; var item_details = null</script>
+<script src="../scripts/guide_details.js"></script>
+<script src="../scripts/guide_maker.js"></script>
+<script src="../scripts/link_fix.js"></script>
+<script>
+//Tabs for language, etc. Adapted from https://www.w3schools.com/howto/howto_js_tabs.asp
+
+function pickTab(evt, tabName)
+{
+	let currentGroup = evt.currentTarget.parentElement.parentElement;
+	
+	//Hide all tabcontent in this group except the one we want to show
+	let tabcontent = currentGroup.getElementsByClassName("tabcontent");
+	for (let i = 0; i < tabcontent.length; i++)
+	{
+		if (tabcontent[i].className.includes(tabName)) tabcontent[i].style.display = "block";
+		else tabcontent[i].style.display = "none";
+	}
+	
+	//Deactivate all tablinks in this group
+	let tablinks = currentGroup.getElementsByClassName("tablinks");
+	for (let i = 0; i < tablinks.length; i++)
+	{
+		tablinks[i].className = tablinks[i].className.replace(" active", "");
+	}
+	
+	//Show active tab indicator
+	evt.currentTarget.className += " active";
+}
+
+//Get elements with the defaultOpen class and click on them
+let defaultTabs = document.getElementsByClassName("defaultOpen");
+for (let i = 0; i < defaultTabs.length; i++)
+{
+	defaultTabs[i].click();
+}
+</script>
+
+</body>
+</html>
