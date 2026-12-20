@@ -3554,7 +3554,7 @@ BetaCommuChain
 
 <h4 id="versioning">Versioning</h4>
 <p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So v1.0.0_Y03 and v1.0.0_A05 have the same capabilities (bugs notwithstanding), but the Aosora version has received 2 additional SHIORI version specific patches than the YAYA version.</p>
-<!-- TODO decide about that version numbering cuz it's a little ugly... -->
+<!-- TODO decide about that version numbering cuz it's a little ugly... v1.0.0 (YAYA-01)?-->
 
 
 <h4 id="other_shiori_implementations">Other SHIORI implementations</h4>
@@ -3613,7 +3613,102 @@ BetaCommuChain
 
 <p>It is still possible to respond manually to any communications received from a ghost using the automation code. I tried to keep the syntax easy to understand to make this simple, but when sending a communication back, you must keep in mind that it has to be formatted in a certain way.</p>
 
-<!-- TODO EXAMPLE CODE WITH MISAKA AND OTHER SHIORI -->
+<p>Alpha, in Misaka:</p>
+<code><pre>
+$OnTest;
+{$to=Beta}
+The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>NiceWeather:1")})};
+{$to=Beta}
+Yeah, not too hot and not too cool.\w8\w8\e:commuconvo>NiceWeather:2
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>NiceWeather:3")})};
+{$to=Beta}
+The forecast said it should stay nice for a few more days!\w8\w8\e:commuconvo>NiceWeather:4
+</pre></code>
+
+<p>Beta, in any SHIORI with automation code:</p>
+<div id="MisakaComparison">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+	"I'll try to make some time soon!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+}
+
+Commu.Alpha.ConvoA.2
+{
+	"I'll try to make some time soon!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@1
+{
+	That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
+}
+
+talk Commu@Alpha@ConvoA@2
+{
+	I'll try to make some time soon!
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8"
+commu.Alpha.ConvoA.1 : "That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8"
+commu.Alpha.ConvoA.2 : "I'll try to make some time soon!"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it. //TODO actually put those comments and make sure it doesn't mess anything up lol
+＊Commu.Alpha.ConvoA.0
+：Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8
+
+＊Commu.Alpha.ConvoA.2
+：I'll try to make some time soon!
+</pre></code>
+</div>
+</div>
 
 <p>As you can see here, you have to include the conversation tag after every dialogue, and you must <em>also</em> indicate the shared index number for the conversation (except for the initial dialogue, where it will be inferred as 0).</p>
 
@@ -3623,7 +3718,221 @@ BetaCommuChain
 
 <p>And finally, keep in mind that if you have conversation branches, you will end up with two tags in a dialogue to check for! With some careful planning, you can put in checks for the branch dialogue first, and only go to the normal non-branch dialogue if the branch was not taken.</p>
 
-<!-- TODO EXAMPLE CODE WITH MISAKA AND OTHER SHIORI -->
+<p>Alpha, in Misaka:</p>
+<code><pre>
+$OnTest;
+{$to=Beta}
+Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>ConvoA
+
+//In Misaka, the order in which you write functions determines the if-else structure. They are checked from top to bottom, so the dialogue where the branch is not taken must come at the bottom.
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoABlue:0")})};
+{$to=Beta}
+Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8\e:commuconvo>ConvoABlue:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoARed:0")})};
+{$to=Beta}
+Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8\e:commuconvo>ConvoARed:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoAGreen:0")})};
+{$to=Beta}
+Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8\e:commuconvo>ConvoAGreen:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoAYellow:0")})};
+{$to=Beta}
+A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8\e:commuconvo>ConvoAYellow:1
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoA:1")})};
+{$to=Beta}
+But I got a better fortune teller this time, I swear!\w8\w8\e:commuconvo>ConvoA:2
+
+$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>ConvoA:3")})};
+Aw...
+</pre></code>
+
+<p>Beta, in any SHIORI with automation code:</p>
+<div id="MisakaComparisonBranch">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Y-AYA-alt')">YAYA (alt)</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+Commu.Alpha.ConvoA : array
+{
+	random : {
+		"\cHm... how about blue?\e:commuconvo>ConvoABlue"
+		"\cLet's go with red.\e:commuconvo>ConvoARed"
+		"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+		"\cNo thanks, your fortunes are always weird."
+	}
+	"No way. Not happening."
+}
+
+Commu.Alpha.ConvoABlue : array
+{
+	"Ha! Move? Me? No way."
+}
+
+Commu.Alpha.ConvoARed : array
+{
+	"Whaaaat!?"
+}
+
+Commu.Alpha.ConvoAGreen : array
+{
+	"... Huh?"
+}
+
+Commu.Alpha.ConvoAYellow : array
+{
+	"S-s-snakes!? No way, I'm not facing any snakes!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Y-AYA-alt">
+<code><pre>
+Commu.Alpha.ConvoA.0
+{
+	"\cHm... how about blue?\e:commuconvo>ConvoABlue"
+	"\cLet's go with red.\e:commuconvo>ConvoARed"
+	"\cMmm... my gut is saying green.\e:commuconvo>ConvoAGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>ConvoAYellow"
+	"\cNo thanks, your fortunes are always weird."
+}
+
+Commu.Alpha.ConvoA.1
+{
+	"No way. Not happening."
+}
+
+Commu.Alpha.ConvoABlue.0
+{
+	"Ha! Move? Me? No way."
+}
+
+Commu.Alpha.ConvoARed.0
+{
+	"Whaaaat!?"
+}
+
+Commu.Alpha.ConvoAGreen.0
+{
+	"... Huh?"
+}
+
+Commu.Alpha.ConvoAYellow.0
+{
+	"S-s-snakes!? No way, I'm not facing any snakes!"
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+talk Commu@Alpha@ConvoA@0
+{
+	\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+}
+
+talk Commu@Alpha@ConvoA@0
+{
+	\cNo thanks, your fortunes are always weird.\w8\w8
+}
+
+talk Commu@Alpha@ConvoABlue@0
+{
+	Ha! Move? Me? No way.
+}
+
+talk Commu@Alpha@ConvoARed@0
+{
+	Whaaaat!?
+}
+
+talk Commu@Alpha@ConvoAGreen@0
+{
+	... Huh?
+}
+
+talk Commu@Alpha@ConvoAYellow@0
+{
+	S-s-snakes!? No way, I'm not facing any snakes!
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+commu.Alpha.ConvoA.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue"
+commu.Alpha.ConvoA.0 : "\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed"
+commu.Alpha.ConvoA.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen"
+commu.Alpha.ConvoA.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow"
+commu.Alpha.ConvoA.0 : "\cNo thanks, your fortunes are always weird.\w8\w8"
+
+commu.Alpha.ConvoABlue.0 : "Ha! Move? Me? No way."
+commu.Alpha.ConvoARed.0 : "Whaaaat!?"
+commu.Alpha.ConvoAGreen.0 : "... Huh?"
+commu.Alpha.ConvoAYellow.0 : "S-s-snakes!? No way, I'm not facing any snakes!"
+
+commu.Alpha.ConvoA.0 : "No way. Not happening.\w8\w8"
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＊Commu.Alpha.ConvoA.0
+：\cHm... how about blue?\w8\w8\e:commuconvo>ConvoABlue
+
+＊Commu.Alpha.ConvoA.0
+：\cLet's go with red.\w8\w8\e:commuconvo>ConvoARed
+
+＊Commu.Alpha.ConvoA.0
+：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>ConvoAGreen
+
+＊Commu.Alpha.ConvoA.0
+：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>ConvoAYellow
+
+＊Commu.Alpha.ConvoA.0
+：\cNo thanks, your fortunes are always weird.\w8\w8
+
+＊Commu.Alpha.ConvoA.1
+：No way. Not happening.\w8\w8
+
+＊Commu.Alpha.ConvoABlue.0
+：Ha! Move? Me? No way.
+
+＊Commu.Alpha.ConvoARed.0
+：Whaaaat!?
+
+＊Commu.Alpha.ConvoAGreen.0
+：... Huh?
+
+＊Commu.Alpha.ConvoAYellow.0
+：S-s-snakes!? No way, I'm not facing any snakes!
+</pre></code>
+</div>
+</div>
 
 <p>While I can't provide automation code for Misaka, I will at least provide a setup that works with the standard, and includes the other improvements to communication talked about in this guide.</p>
 
