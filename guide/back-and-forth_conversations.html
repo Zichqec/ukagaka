@@ -1311,8 +1311,8 @@ pizza
 <code><pre>
 OnTranslate
 {
-	LastScriptWasCommunicate = 0
-	if reference1 == "communicate"; LastScriptWasCommunicate = 1
+	InCommunicateConvo = 0
+	if reference1 == "communicate"; InCommunicateConvo = 1
 }
 
 OnTest
@@ -1324,7 +1324,7 @@ OnTest
 
 OnCommunicate
 {
-	if LastScriptWasCommunicate; "\C\n\n"
+	if InCommunicateConvo; "\C\n\n"
 	--
 	if reference0 == "Beta"
 	{
@@ -1349,8 +1349,8 @@ OnCommunicate
 <code><pre>
 function OnTranslate
 {
-	LastScriptWasCommunicate = 0;
-	if (Shiori.Reference[1] == "communicate") LastScriptWasCommunicate = 1;
+	InCommunicateConvo = 0;
+	if (Shiori.Reference[1] == "communicate") InCommunicateConvo = 1;
 }	
 	
 talk OnTest
@@ -1364,7 +1364,7 @@ function OnCommunicate
 {
 	local talkstr = "";
 	talkstr += CommunicateTalk();
-	if (talkstr != "" && LastScriptWasCommunicate) talkstr = "\C\n\n" + talkstr;
+	if (talkstr != "" && InCommunicateConvo) talkstr = "\C\n\n" + talkstr;
 	return talkstr;
 }
 
@@ -1386,8 +1386,8 @@ talk CommunicateTalk if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Con
 <code><pre>
 #As with OnCommunicate, it's very likely you'll be using middleware that has OnTranslate in it already, so you may need to incorporate this into what you have
 OnTranslate : $(
-	setstr LastScriptWasCommunicate 0
-	if $[ $(Reference 1) == "communicate" ] $(setstr LastScriptWasCommunicate 1);
+	setstr InCommunicateConvo 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr InCommunicateConvo 1);
 )
 
 OnTest : (
@@ -1397,7 +1397,7 @@ OnTest : (
 )
 
 OnCommunicate : $(
-	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
+	if $[ ${InCommunicateConvo} ] "\C\n\n"; #TODO does this not need echo...???
 	
 	if $[ $(Reference 0) == "Beta"] $(
 		if $[ $(Reference 1) =~ "NiceWeather:2" ] $(
@@ -1418,13 +1418,13 @@ OnCommunicate : $(
 <div class="tabcontent Satori">
 <code><pre>
 ＊OnTranslate
-（when、（compare、（Ｒ１）、communicate）、（set、LastScriptWasCommunicate、1）、（set、LastScriptWasCommunicate、0））
+（when、（compare、（Ｒ１）、communicate）、（set、InCommunicateConvo、1）、（set、InCommunicateConvo、0））
 
 ＃This OnCommunicate code comes from the satori wiki https://soliton.sub.jp/satori/index.php?%E9%87%8C%E3%80%85%E3%81%AE%E5%86%85%E9%83%A8%E5%87%A6%E7%90%86%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6#off25a56
 ＃It's used to customize the behavior of OnCommunicate without losing the default functionality
 ＊OnCommunicate
 ≫ユーザ「　（R1）【タブ】（R0）＝＝user
-＄void【タブ】（when、（LastScriptWasCommunicate）＝＝1、（set、スクリプトの一番頭、\C\n\n））
+＄void【タブ】（when、（InCommunicateConvo）＝＝1、（set、スクリプトの一番頭、\C\n\n））
 ≫（R0）「　（R1）
 ≫「　（R1）
 ＞COMMUNICATE該当なし
@@ -1447,10 +1447,10 @@ OnCommunicate : $(
 <code><pre>
 //In Misaka's case, it's easier to just set the variable directly to the tags we want. It isn't necessary to do this way, I just think it's a bit cleaner.
 $OnTranslate; {$if ({$reference(1)}==communicate)};
-{$LastScriptWasCommunicate="\C\n\n"}
+{$InCommunicateConvo="\C\n\n"}
 
 $OnTranslate;
-{$LastScriptWasCommunicate=""}
+{$InCommunicateConvo=""}
 
 $OnTest;
 {$to=Beta}
@@ -1458,11 +1458,11 @@ The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:2")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
+{$InCommunicateConvo}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
 $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
 {$to=Beta}
-{$LastScriptWasCommunicate}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
+{$InCommunicateConvo}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 </div>
@@ -1489,13 +1489,13 @@ $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
 <code><pre>
 OnTranslate
 {
-	LastScriptWasCommunicate = 0
-	if reference1 == "communicate"; LastScriptWasCommunicate = 1
+	InCommunicateConvo = 0
+	if reference1 == "communicate"; InCommunicateConvo = 1
 }
 
 OnCommunicate
 {
-	if LastScriptWasCommunicate; "\C\n\n"
+	if InCommunicateConvo; "\C\n\n"
 	--
 	if reference0 == "Alpha"
 	{
@@ -1524,8 +1524,8 @@ OnCommunicate
 <code><pre>
 function OnTranslate
 {
-	LastScriptWasCommunicate = 0;
-	if (Shiori.Reference[1] == "communicate") LastScriptWasCommunicate = 1;
+	InCommunicateConvo = 0;
+	if (Shiori.Reference[1] == "communicate") InCommunicateConvo = 1;
 }	
 
 //In this case I've separated OnCommunicate to be able to add the \C\n\n tags without intruding on the talk blocks
@@ -1533,7 +1533,7 @@ function OnCommunicate
 {
 	local talkstr = "";
 	talkstr += CommunicateTalk();
-	if (talkstr != "" && LastScriptWasCommunicate) talkstr = "\C\n\n" + talkstr;
+	if (talkstr != "" && InCommunicateConvo) talkstr = "\C\n\n" + talkstr;
 	return talkstr;
 }
 
@@ -1560,12 +1560,12 @@ talk CommunicateTalk if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Co
 <code><pre>
 #As with OnCommunicate, it's very likely you'll be using middleware that has OnTranslate in it already, so you may need to incorporate this into what you have
 OnTranslate : $(
-	setstr LastScriptWasCommunicate 0
-	if $[ $(Reference 1) == "communicate" ] $(setstr LastScriptWasCommunicate 1);
+	setstr InCommunicateConvo 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr InCommunicateConvo 1);
 )
 
 OnCommunicate : $(
-	if $[ ${LastScriptWasCommunicate} ] "\C\n\n"; #TODO does this not need echo...???
+	if $[ ${InCommunicateConvo} ] "\C\n\n"; #TODO does this not need echo...???
 	
 	if $[ $(Reference 0) == "Alpha"] $(
 		if $[ $(Reference 1) =~ "NiceWeather:1" ] $(
@@ -1590,13 +1590,13 @@ OnCommunicate : $(
 <div class="tabcontent Satori">
 <code><pre>
 ＊OnTranslate
-（when、（compare、（Ｒ１）、communicate）、（set、LastScriptWasCommunicate、1）、（set、LastScriptWasCommunicate、0））
+（when、（compare、（Ｒ１）、communicate）、（set、InCommunicateConvo、1）、（set、InCommunicateConvo、0））
 
 ＃This OnCommunicate code comes from the satori wiki https://soliton.sub.jp/satori/index.php?%E9%87%8C%E3%80%85%E3%81%AE%E5%86%85%E9%83%A8%E5%87%A6%E7%90%86%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6#off25a56
 ＃It's used to customize the behavior of OnCommunicate without losing the default functionality
 ＊OnCommunicate
 ≫ユーザ「　（R1）【タブ】（R0）＝＝user
-＄void【タブ】（when、（LastScriptWasCommunicate）＝＝1、（set、スクリプトの一番頭、\C\n\n））
+＄void【タブ】（when、（InCommunicateConvo）＝＝1、（set、スクリプトの一番頭、\C\n\n））
 ≫（R0）「　（R1）
 ≫「　（R1）
 ＞COMMUNICATE該当なし
@@ -1618,21 +1618,21 @@ OnCommunicate : $(
 <code><pre>
 //In Misaka's case, it's easier to just set the variable directly to the tags we want. It isn't necessary to do this way, I just think it's a bit cleaner.
 $OnTranslate; {$if ({$reference(1)}==communicate)};
-{$LastScriptWasCommunicate="\C\n\n"}
+{$InCommunicateConvo="\C\n\n"}
 
 $OnTranslate;
-{$LastScriptWasCommunicate=""}
+{$InCommunicateConvo=""}
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:1")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
+{$InCommunicateConvo}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:3")})};
 {$to=Alpha}
-{$LastScriptWasCommunicate}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
+{$InCommunicateConvo}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
 $OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:5")})};
-{$LastScriptWasCommunicate}I'll try to make some time soon!
+{$InCommunicateConvo}I'll try to make some time soon!
 </pre></code>
 </div>
 </div>
