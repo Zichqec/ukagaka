@@ -3559,9 +3559,16 @@ BetaCommuChain
 
 
 <h4 id="customizations_to_the_automation_code">Customizations to the automation code</h4>
-<p>As mentioned in a prior section, there is a place in the automation code where you can handle sakura names that have illegal characters. This is done by checking for names that would cause issues, and replacing them with something else. By default, I set it up to replace any spaces with underscores, but you can make any changes you need.</p>
+<p>As mentioned in a few places in this guide, there are parts of the automation code that can be customized if you'd prefer it to work a little differently. As long as the tag that gets sent between ghosts to control the conversation remains the same, other changes should be fine to make without breaking compatibility with other ghosts.</p>
 
-<p>There is also a place where you can customize the naming scheme of the functions that the code calls (and in Kawari's case, the name of the global variables used for references) if you prefer. Just look for the comments in the code that indicate where these edits can be made.</p>
+<p>I marked out places in the code where I think changes may be most desired. All of these are marked with a comment starting with <code>CUSTOMIZE:</code> to make it more visible. The following places are indicated:</p>
+
+<ul>
+	<li><p>Where you can handle sakura names that are not acceptable to use in function names.</p></li>
+	<li><p>Any place that the function name formatting is specified (Satori users in particular may want to change it).</p></li>
+	<li><p>Where to change the length of the pause time before the dialogue is sent to the other ghost.</p></li>
+	<li><p>For Kawari, where the name of the variables that hold the references can be changed.</p></li>
+</ul>
 
 
 <h4 id="versioning">Versioning</h4>
