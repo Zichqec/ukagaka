@@ -1,0 +1,83 @@
+//CommuConvo v1.0.0 (YAYA-00)
+//Written by Zichqec https://ukagaka.zichqec.com/
+//If your ghost already has OnTranslate and OnCommunicate, then these events will need to be integrated into what you have.
+//For places that you may want to customize, run a search for //CUSTOMIZE:
+//Please refer to the guide for details on how this is to be written.
+
+OnTranslate
+{
+	InCommunicateConvo = 0
+	if reference1 == "communicate"; InCommunicateConvo = 1
+	
+	_talk = reference0
+	
+	_commupause = "\w8\w8"
+	_commutag = "\e:commuconvo>"
+	if _commutag _in_ _talk; _talk = REPLACE(_talk,_commutag,_commupause + _commutag,1)
+	
+	_talk
+}
+
+OnCommunicate
+{
+	if InCommunicateConvo; "\C\n\n"
+	--
+	if ":commuconvo>" _in_ reference1
+	{
+		_target = reference0
+		_target = REPLACE(_target," ","_")
+		
+		//CUSTOMIZE: Define exceptions here - for when a sakura name has unacceptable characters. You can automate this if you like, such as above where spaces are replaced with underscores.
+		if _target == "UnusableName!!"; _target = "UsableName"
+		
+		_info = SPLIT(reference1,":commuconvo>")[1]
+		_info = SPLIT(_info,C_BYTE1)[0]
+		_info = SPLIT(_info,"\e")[0]
+		_info = SPLIT(_info,":")
+		
+		_tag = _info[0]
+		if ARRAYSIZE(_info) == 1; _info ,= 0 //If there's no index, this must be the conversation start, so add an index.
+		_sharedindex = TOINT(_info[1]) + 1
+		_localindex = _sharedindex / 2
+		if _sharedindex % 2 == 0; _localindex-- //If it's an even number, this ghost started the convo. Shift the local index back to accomodate.
+		
+		//CUSTOMIZE: These two lines need to be changed if you want to change the function name format
+		_funcname1 = "Commu.%(_target).%(_tag).%(_localindex)"
+		_funcname2 = "Commu.%(_target).%(_tag)"
+		_endtag = "\e:commuconvo>%(_tag):%(_sharedindex)%(C_BYTE1)"
+		
+		//YAYA has some special handling because it's difficult to attach references otherwise... you can either write it as one array function (quick style), or as descrete functions (easier to send references). You can also mix and match if you do it right.
+		_funcexists = 0
+		if ISFUNC(_funcname1); _funcexists = 1
+		elseif ISFUNC(_funcname2); _funcexists = 2
+		
+		_args = IARRAY
+		if _funcexists != 0
+		{
+			for _i = 2; _i < ARRAYSIZE(reference); _i++
+			{
+				//For compatibility reasons, the received references and sent references are misaligned in the SHIORI/3.0 specifications
+				LETTONAME("res_reference%(_i - 1)",reference[_i])
+				_args[_i - 2] = reference[_i]
+			}
+		}
+			
+		if _funcexists == 1 //Discrete functions - prefer these if they exist
+		{
+			res_reference0 = reference0
+			EVAL("%(_funcname1)(_localindex,_args)") + _pause + _endtag
+		}
+		elseif _funcexists == 2 //Array
+		{
+			_array = EVAL("%(_funcname2)(_localindex,_args)")
+			
+			if _localindex < ARRAYSIZE(_array)
+			{
+				res_reference0 = reference0
+				_array[_localindex] + _pause + _endtag
+			}
+		}
+	}
+	
+	//You can put other communication responses below this point
+}

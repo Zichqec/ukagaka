@@ -1,0 +1,78 @@
+#CommuConvo v1.0.0 (Kawari-00)
+#Written by Zichqec https://ukagaka.zichqec.com/
+#If your ghost already has OnTranslate and OnCommunicate, then these events will need to be integrated into what you have. Since most Kawari ghosts use middleware, please also check your middleware to see if these events are implemented there.
+#For places that you may want to customize, run a search for #CUSTOMIZE:
+#Please refer to the guide for details on how this is to be written.
+
+OnTranslate : $(
+	setstr InCommuConvo 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr InCommuConvo 1);
+	
+	setstr @talk $(Reference 0);
+	
+	#CUSTOMIZE: ↓ Change this line if you want to adjust the pause after a dialogue is sent
+	setstr @CC.Pause "\w8\w8";
+	
+	setstr @CC.Tag "\e:commuconvo>";
+	
+	if $[ $(Reference 0) =~ "\e:commuconvo>" ] $(
+		setstr @talkstr $(sub ${@talk} "\e:commuconvo>" "\w8\w8\e:commuconvo>");
+	);
+	echo ${@talkstr};
+)
+
+OnCommunicate : $(
+	if $[ ${InCommuConvo} ] "\C\n\n";
+	
+	if $[ $(Reference 1) =~ ":commuconvo>" ] $(
+		setstr @target $(Reference 0);
+		setstr @target $(gsub ${@target} " " "_");
+		
+		#CUSTOMIZE: Define exceptions here - for when a sakura name has unacceptable characters. You can automate this if you like, such as above where spaces are replaced with underscores.
+		if $[ ${@target} == "UnusableName!!" ] $(setstr @target "UsableName");
+		
+		#There must be a better way to quickly split this stuff in Kawari, but because of how split pushes the results to the entry, I had to make them local variables to avoid weird bugs
+		split @splitop1 $(Reference 1) ":commuconvo>";
+		setstr @splitop2 $@splitop1[1];
+		split @splitop3 ${@splitop2} $(chr 1);
+		split @splitop4 $@splitop3[0] "\e";
+		setstr @splitop5 $@splitop4[0];
+		
+		split @info ${@splitop5} ":";
+		setstr @tag $@info[0];
+		setstr @sharedindex $@info[1];
+		
+		inc @sharedindex;
+		setstr @localindex $[${@sharedindex} / 2];
+		#If it's an even number, this ghost started the convo. Shift the local index back to accomodate.
+		if $[ ${@sharedindex} % 2 == 0 ] $(dec @localindex);
+		
+		#CUSTOMIZE: ↓ This line is one of two you need to change if you want to change the function name formatting
+		if $[ $(length commu.${@target}.${@tag}.${@localindex}) > 0 ] $(
+			setstr System.Response.Reference0 ${@target};
+			
+			#For compatibility reasons, the received references and sent references are misaligned in the SHIORI/3.0 specifications
+			setstr @i '2';
+			while $(Reference ${@i}) $(
+				setstr System.Response.Reference$[ ${@i} - 1 ] $(Reference ${@i});
+				#CUSTOMIZE: ↓ This line is one of three you need to change if you want to change the variable name format
+				setstr CC.arg$[ ${@i} - 1 ] $(Reference ${@i});
+				inc @i;
+			);
+			#CUSTOMIZE: ↓ This line is one of two you need to change if you want to change the function name formatting
+			echo ${commu.${@target}.${@tag}.${@localindex}};
+			
+			echo "\e:commuconvo>"${@tag}":"${@sharedindex}$(chr 1);
+			
+			setstr @i '1';
+			#CUSTOMIZE: ↓ These are the other two lines you need to change if you want to change the variable name format
+			while $[ $(length ${CC.arg${@i}}) > 0] $(
+				clear CC.arg${@i};
+				inc @i;
+				if $[${@i} > 100000] $(break;);
+			);
+		);
+	);
+	
+	#You can put other communication responses below this point
+)

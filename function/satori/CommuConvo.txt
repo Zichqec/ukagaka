@@ -1,0 +1,76 @@
+＃CommuConvo v1.0.0 (Satori-00)
+＃Written by Zichqec https://ukagaka.zichqec.com/
+＃If your ghost already has OnTranslate and OnCommunicate, then these events will need to be integrated into what you have. Since most Kawari ghosts use middleware, please also check your middleware to see if these events are implemented there.
+＃For places that you may want to customize, run a search for #CUSTOMIZE:
+＃Please refer to the guide for details on how this is to be written.
+
+The Satori version of this currently isn't working quite right, sorry! It does add the pauses, but also adds other unwanted tags. I'll try to fix it soon. If you know what's causing it to break, please tell me
+＊OnTranslate
+＄CC,	（バイト値、2）
+＄引数区切り追加	（CC,）
+＃CUSTOMIZE: ↓ Change this line if you want to adjust the pause after a dialogue is sent
+＄CC.Pause	\w8\w8
+（when、（compare、（Ｒ１）、communicate）、（set、InCommuConvo、1）、（set、InCommuConvo、0））φ
+（when、（count（CC,）（Ｒ０）（CC,）\e:commuconvo>）＞０、（replace_first（CC,）（Ｒ０）（CC,）\e（CC,）（CC.Pause）\e））
+＄引数区切り削除	（CC,）
+＄CC.Pause	
+
+＊OnCommunicate
+≫ユーザ「　（R1）	（R0）＝＝user
+＄void	（when、（InCommuConvo）＝＝1、（set、スクリプトの一番頭、\C\n\n））
+＄CC,	（バイト値、2）
+＄引数区切り追加	（CC,）
+＞CommuConvo	（count（CC,）（Ｒ１）（CC,）:commuconvo>）＞０
+＄引数区切り削除	（CC,）
+≫（R0）「　（R1）
+≫「　（R1）
+＞COMMUNICATE該当なし
+
+＊CommuConvo
+＄CC,	（バイト値、2）
+＄引数区切り追加	（CC,）
+（nop、
+	（set、CC.Target、（Ｒ０））
+	（set、CC.Target、（replace、（CC.Target）、φ 、_））
+
+	＃CUSTOMIZE: Define exceptions here - for when a sakura name has unacceptable characters. You can automate this if you like, such as above where spaces are replaced with underscores.
+	（when、（compare、（CC.Target）、UnusableName!!!）、（set、CC.Target、UsableName））
+
+	（nop、（split_string（CC,）（Ｒ１）（CC,）:commuconvo>））
+	（nop、（split（CC,）（Ｓ１）（CC,）（バイト値、１）））
+	（nop、（split_string（CC,）（Ｓ０）（CC,）\e））
+	（set（CC,）CC.Info（CC,）（Ｓ０））
+	（set、CC.SharedIndex、0）
+	＃If there's no index, this must be the conversation start, so add an index.
+	（when、（count（CC,）（CC.Info）（CC,）:）＞０、
+		（nop、（split（CC,）（CC.Info）（CC,）:））
+		（set、CC.SharedIndex、（Ｓ１））
+		）
+	（set（CC,）CC.Tag（CC,）（Ｓ０））
+
+
+	（set、CC.SharedIndex、（calc、（zen2han、（CC.SharedIndex）+ 1）））
+	（set、CC.LocalIndex、（calc、（zen2han、（CC.SharedIndex）/ 2）））
+	＃If it's an even number, this ghost started the convo. Shift the local index back to accomodate.
+	（when、（CC.SharedIndex）% 2 == 0、（set、CC.LocalIndex、（zen2han、（calc、（CC.LocalIndex）- 1））））
+）φ
+＃CUSTOMIZE: ↓ This line is one of two you need to change if you want to change the function name formatting
+（when（CC,）（文「Commu.（CC.Target）.（CC.Tag）.（CC.LocalIndex）」の存在）（CC,）
+	（set（CC,）Value0（CC,）（CC.Target））
+	＃For compatibility reasons, the received references and sent references are misaligned in the SHIORI/3.0 specifications
+	（for、2、（Ｒの数）、1、
+		（set（CC,）Value（calc、（C0）-1）（CC,）（R（C0）））
+		）
+	＃CUSTOMIZE: ↓ This line is one of two you need to change if you want to change the function name formatting
+	（call（CC,）Commu.（CC.Target）.（CC.Tag）.（CC.LocalIndex）（CC,）
+		（for、2、（Ｒの数）、1、
+			（CC,）（Ｒ（Ｃ０））
+			）
+		）\e:commuconvo>（CC.Tag）:（CC.SharedIndex）（バイト値、１）
+）
+＄引数区切り削除	（CC,）
+＄CC.Info	
+＄CC.Tag	
+＄CC.SharedIndex	
+＄CC.LocalIndex	
+＄CC.Target	
