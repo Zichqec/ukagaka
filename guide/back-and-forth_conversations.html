@@ -26,13 +26,13 @@
 </article>
 <article>
 <h2>Guide</h2>
-<p>Back-and-forth conversations! Something that many developers are interested in creating, but for various reasons it rarely happens. This guide will cover how back-and-forth conversations work with the event <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnCommunicate">OnCommunicate</a>, including basic implementation, common hurdles, and some solutions to make it easier and more pleasant to use.</p>
+<p>Back-and-forth communication conversations! Something that many developers are interested in creating, but for various reasons it rarely happens. This guide will cover how back-and-forth conversations work with the event <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnCommunicate">OnCommunicate</a>, including basic implementation, common hurdles, and some solutions to make it easier and more pleasant to use.</p>
 
 <p>Note: this isn't the only way ghosts can communicate! For a more comprehensive look at various ways ghosts can interact, check out the <a href="https://ukagakadreamteam.com/wiki/guide/communication">Communication guide on the Ukagaka Dream Team Wiki</a>.</p>
 
-<p>Since starting work on this guide I've also learned that some Japanese ghosts use OnCommunicate in a more general way. Rather than having individual conversations between ghosts, they may simply look for keywords to respond to, or respond to the overall "genre" of a dialogue. There's some interesting reading over at atwiki, if you want to dig into it these two pages are good to read: <a href="https://w.atwiki.jp/ua-ks/pages/59.html">Daihon Communicate (台本コミュニケート)</a> and <a href="https://w.atwiki.jp/ua-ks/pages/51.html">Daikon Communicate (大根コミュニケート)</a>.</p>
+<p>Since starting work on this guide I've also learned that some Japanese ghosts use OnCommunicate in a more general way. Rather than having individual conversations between ghosts, they may simply look for keywords to respond to, or respond to the overall "genre" of a dialogue. There's some interesting reading over at atwiki; if you want to dig into it these two pages are good to read: <a href="https://w.atwiki.jp/ua-ks/pages/59.html">Daihon Communicate (台本コミュニケート)</a> and <a href="https://w.atwiki.jp/ua-ks/pages/51.html">Daikon Communicate (大根コミュニケート)</a>.</p>
 
-<p>This guide is specifically focused on direct back-and-forth conversations, like the kind you would expect between the sakura and kero. If that's what you're looking for, continue on!</p>
+<p>This guide is specifically focused on direct back-and-forth conversations between ghosts, like the kind you would expect between the sakura and kero of a single ghost. If that's what you're looking for, continue on!</p>
 
 
 <h2 id="basic_considerations">Basic considerations</h2>
@@ -46,19 +46,18 @@
 	<li><p><strong>This typically requires coordination between developers.</strong> That means this style of communication doesn't work for ghosts which are no longer being maintained. And even if both ghosts are still maintained, it requires time and energy from both developers, which makes it a more serious undertaking.</p></li>
 	<li><p><strong>It requires both ghosts to be up to date.</strong> If both ghosts are not up to date on the user's end, then one ghost may try to start a conversation and receive no response. You may need to encourage users to update, or create some sort of system that ensures both ghosts are up to date before communicating (or issues a reminder if they aren't, etc.).</p></li>
 	<li><p><strong>It requires both ghosts to be unminimized and available to talk.</strong> Even if both ghosts are up to date, there are situations where the conversation may fail to start. You may want to consider fallback behavior in such a situation.</p></li>
-	<li><p><strong>It requires the user to be running both ghosts at once.</strong> You may want to put some thought into advertising the available conversations, otherwise they may be missed entirely, or not often seen. Some users may also not be aware of how to run multiple ghosts at once.</p></li>
+	<li><p><strong>It requires the user to be running both ghosts at once.</strong> You may want to put some thought into advertising the available conversations, otherwise they may be missed entirely, or not often seen. Some users may not even be aware of how to run multiple ghosts at once.</p></li>
 	<li><p><strong>If the user isn't watching the conversation the whole time, they may miss some of it.</strong> Each time a ghost responds to the conversation, their previous balloon is cleared. Therefore, it's easy to miss parts of the conversation, especially if you aren't watching from the very start. There are solutions for this, one of which is offered later in this guide.</p></li>
-	<li><p><strong>Writing the code for back-and-forth conversations can be tedious.</strong> The code isn't difficult to grasp, but it is a lot of copy and pasting, and a lot of repetitive checks. However, there are some solutions available, one of which is offered later in this guide.</p></li>
-	<!--<li><p></p></li>-->
+	<li><p><strong>Writing the code for back-and-forth conversations can be tedious.</strong> The concept isn't difficult to grasp, but it is a lot of copy and pasting, and a lot of repetitive checks. However, there are some solutions available, one of which is offered later in this guide.</p></li>
 </ul>
 
-<p>If you are considering implementing back-and-forth conversations for two ghosts that <em>you</em> are creating and which <em>aren't released yet</em>, you should consider whether they can be combined into a single ghost with multiple characters. This completely eliminates the issues around updating, having to run multiple ghosts, the potential for one of the ghosts to be minimized, etc. All of the coordination you need for successful back-and-forth is made much easier if they are one single ghost.</p>
+<p>If you are considering implementing back-and-forth conversations for two ghosts that <em>you</em> are creating and which <em>aren't released yet</em>, you may want to consider whether they can be combined into a single ghost with multiple characters. This completely eliminates the issues around updating, having to run multiple ghosts, the potential for one of the ghosts to be minimized, etc. All of the coordination you need for successful back-and-forth is made much easier if they are one single ghost.</p>
 
 <p>Of course, if you've already released your ghosts, or if you're trying to coordinate with someone else's ghost, then you'll have to do it via communication!</p>
 
-<p>If you're not looking to create special, carefully coordinated conversations between ghosts, then you should consider <a href="https://ukagakadreamteam.com/wiki/guide/communication">other forms of communication</a> that don't require coordination. There are lots of ways to interact with other ghosts that aren't so costly in terms of time and energy, and that are very fun to implement and fun for users to play with.</p>
+<p>If you're not looking to create special, carefully coordinated conversations between ghosts, then you should look into <a href="https://ukagakadreamteam.com/wiki/guide/communication">other forms of communication</a> that don't require coordination. There are lots of ways to interact with other ghosts that aren't so costly in terms of time and energy, and that are very fun to implement and fun for users to play with.</p>
 
-<p>If you've decided that this style of communication suits your use case, then let's move on and see the basics of how it works.</p>
+<p>If back-and-forth conversations are definitely what you want to make, then let's move on and see the basics of how it work.</p>
 
 
 <h2 id="basic_back_and_forth">Basic back-and-forth</h2>
@@ -68,9 +67,7 @@
 
 <p>In general, a conversation is created by two ghosts sending dialogues back and forth to each other as a series of events. They can use reference information to determine who sent a message to them, and check the contents of the dialogue that was sent in order to determine what conversation they're in.</p>
 
-<p>(Note: OnCommunicate is not restricted to just unique back-and-forth conversations, and can be used for more general responses or other functionality as mentioned at the top. This guide is about back-and-forth conversations, so I'll leave other uses to your imagination.)</p>
-
-<p>Here is what a simple communication interaction looks like, with one dialogue from each ghost. The ghosts in these examples will be named "Alpha", "Beta", and later on, "Delta". (<code>\w8\w8</code> is written at the end of any dialogue that is sent to another ghost to respond to, to give a small pause between the dialogues and make it easier to follow.)</p>
+<p>Here is what a simple communication interaction looks like, with one dialogue from each ghost. The ghosts in these examples will be named "Alpha", "Beta", and later on, "Delta". (<code>\w8\w8</code> is written at the end of any dialogue that is sent to another ghost to respond to, to give a small pause between the dialogues and make it easier for the user to follow.)</p>
 
 <p>Alpha (the ghost starting the conversation):</p>
 <div id="BasicResponseA">
@@ -115,7 +112,7 @@ OnTest : (
 
 <div class="tabcontent Satori">
 <code><pre>
-＃Note that the 【タブ】 represents a literal tab character, although Satori can be configured to convert this for you
+＃Note that the 【タブ】 should be replaced with a literal tab character, although Satori can be configured to convert this for you
 ＊OnTest
 ＄Value0【タブ】Beta
 ：Dialogue 1\w8\w8
@@ -125,8 +122,7 @@ OnTest : (
 <div class="tabcontent Misaka">
 <code><pre>
 $OnTest;
-{$to=Beta}
-Dialogue 1\w8\w8
+{$to=Beta}Dialogue 1\w8\w8
 </pre></code>
 </div>
 </div>
@@ -176,28 +172,29 @@ OnCommunicate : $(
 
 <div class="tabcontent Satori">
 <code><pre>
-＃Note that there is a full width space after the 「 character
-＊Alpha「　
+＃Note that there is a full width space after the 「 character. In this case we're actually searching for a "1" in the dialogue that was sent, because it doesn't seem to respond if no string is specified.
+＊Alpha「　1
 ：Dialogue 2
 </pre></code>
 </div>
 
 <div class="tabcontent Misaka">
 <code><pre>
-//Misaka has a special system variable called sender that stores the name of the ghost that sent this communication. It is possible, but not necessary, to check the reference directly.
-$OnCommunicate; {$if ({$sender}==Alpha)};
+//Misaka uses the system event $_OnGhostCommunicateReceive rather than using OnCommunicate directly.
+//Misaka also has a special system variable called sender that stores the name of the ghost that sent this communication. It is possible, but not necessary, to check the reference directly.
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha))};
 Dialogue 2
 </pre></code>
 </div>
 </div>
 
-<p>In this case, the conversation is started via the event OnTest, which in this case we'll imagine that we call with the tag <code>\![raise,OnTest]</code> in script input. However, note that you can start a communication at any time, whether that be from RandomTalk, the menu, or some other function. (For example, I once set up an interaction where if you <a href="TODO github code link?">asked one ghost about another</a> in its menu, <a href="TODO github code link?">the ghost that was mentioned would respond</a> if it was open.)</p> <!--TODO gif of that interaction??? instead of a code link cuz it's kind of a nightmare-->
+<p>In this case, the conversation is started via the event OnTest. For the purposes of this guide, we'll assume that we call OnTest by writing the tag <code>\![raise,OnTest]</code> in script input. However, note that you can start a communication at any time, whether that be from RandomTalk, the menu, or some other function. (For example, I once set up <a href="../guide/back-and-forth_communication/commu_from_menu.gif">an interaction where if you asked one ghost about another in its menu, the ghost that was mentioned would respond</a> if it was open.)</p>
 
 <p>Notice also that the receiving ghost has a check to see if the communication comes from Alpha. Without that check, they would say this response to any ghost that communicates with them, which usually isn't what we want in this case.</p>
 
 <p>As an aside, it's worth noting early that ghosts written in Kawari almost always use some sort of middleware (CHIPS, OpenKEEPS, etc.). If you're writing in Kawari, you will want to check if the middleware you're using has a setup for OnCommunicate. The examples in this first section are how it would look to write communication dialogue without (much of) a middleware setup, but aren't realistic for most ghosts. A system for writing communication easily will be provided later, but if your middleware of choice has another system, you may need to take steps to integrate the two. (Or just use what your middleware has if you prefer that!)</p>
 
-<p>With that said, let's continue. The example above is a very simple conversation without much of a back and forth. If we want to extend this into a longer conversation, we need to add some checks in to determine what specific dialogue was sent. Also, we'll want to set it up so that the responses to the OnCommunicate event target the other ghost, so that it is sent back and forth between the ghosts until it is complete.</p>
+<p>With that said, let's continue. The example above is a very simple conversation without much of a back and forth. If we want to extend this into a longer conversation, we need to add some checks in to determine what specific dialogue was sent. Also, we'll want to set it up so that the responses to the OnCommunicate event target the other ghost, so that it is sent back and forth between the ghosts until the conversation is complete.</p>
 
 <p>Alpha:</p>
 <div id="LongerBackAndForthA">
@@ -222,13 +219,13 @@ OnCommunicate
 {
 	if reference0 == "Beta"
 	{
-		if "2" _in_ reference1
+		if "Dialogue 2" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
 			"Dialogue 3\w8\w8"
 		}
-		elseif "4" _in_ reference1
+		elseif "Dialogue 4" _in_ reference1
 		{
 			res_reference0 = "Beta"
 			
@@ -247,13 +244,13 @@ talk OnTest
 	Dialogue 1\w8\w8
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("2"))
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("Dialogue 2"))
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
 	Dialogue 3\w8\w8
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("4"))
+talk OnCommunicate if(Shiori.Reference[0] == "Beta" && Shiori.Reference[1].Contains("Dialogue 4"))
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
 	Dialogue 5\w8\w8
@@ -271,12 +268,12 @@ OnTest : (
 
 OnCommunicate : $(
 	if $[ $(Reference 0) == "Beta"] $(
-		if $[ $(Reference 1) =~ "2" ] $(
+		if $[ $(Reference 1) =~ "Dialogue 2" ] $(
 			setstr System.Response.Reference0 Beta;
 			
 			echo "Dialogue 3\w8\w8";
 		)
-		else if $[ $(Reference 1) =~ "4" ] $(
+		else if $[ $(Reference 1) =~ "Dialogue 4" ] $(
 			setstr System.Response.Reference0 Beta;
 			
 			echo "Dialogue 5\w8\w8";
@@ -292,11 +289,11 @@ OnCommunicate : $(
 ＄Value0【タブ】Beta
 ：Dialogue 1\w8\w8
 
-＊Beta「　2
+＊Beta「　Dialogue 2
 ＄Value0【タブ】Beta
 ：Dialogue 3\w8\w8
 
-＊Beta「　4
+＊Beta「　Dialogue 4
 ＄Value0【タブ】Beta
 ：Dialogue 5\w8\w8
 </pre></code>
@@ -305,17 +302,14 @@ OnCommunicate : $(
 <div class="tabcontent Misaka">
 <code><pre>
 $OnTest;
-{$to=Beta}
-Dialogue 1\w8\w8
+{$to=Beta}Dialogue 1\w8\w8
 
 //Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("2")})};
-{$to=Beta}
-Dialogue 3\w8\w8
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("Dialogue 2")})};
+{$to=Beta}Dialogue 3\w8\w8
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("4")})};
-{$to=Beta}
-Dialogue 5\w8\w8
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("Dialogue 4")})};
+{$to=Beta}Dialogue 5\w8\w8
 </pre></code>
 </div>
 </div>
@@ -336,19 +330,19 @@ OnCommunicate
 {
 	if reference0 == "Alpha"
 	{
-		if "1" _in_ reference1
+		if "Dialogue 1" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
 			"Dialogue 2\w8\w8"
 		}
-		elseif "3" _in_ reference1
+		elseif "Dialogue 3" _in_ reference1
 		{
 			res_reference0 = "Alpha"
 			
 			"Dialogue 4\w8\w8"
 		}
-		elseif "5" _in_ reference1
+		elseif "Dialogue 5" _in_ reference1
 		{
 			"Dialogue 6"
 		}
@@ -359,19 +353,19 @@ OnCommunicate
 
 <div class="tabcontent Aosora">
 <code><pre>
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("1"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("Dialogue 1"))
 {
 	%{ Shiori.ResponseReference.Add("Alpha"); }
 	Dialogue 2\w8\w8
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("3"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("Dialogue 3"))
 {
 	%{ Shiori.ResponseReference.Add("Alpha"); }
 	Dialogue 4\w8\w8
 }
 
-talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("5"))
+talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Contains("Dialogue 5"))
 {
 	Dialogue 6
 }
@@ -382,17 +376,17 @@ talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Cont
 <code><pre>
 OnCommunicate : $(
 	if $[ $(Reference 0) == "Alpha"] $(
-		if $[ $(Reference 1) =~ "1" ] $(
+		if $[ $(Reference 1) =~ "Dialogue 1" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
 			echo "Dialogue 2\w8\w8";
 		)
-		else if $[ $(Reference 1) =~ "3" ] $(
+		else if $[ $(Reference 1) =~ "Dialogue 3" ] $(
 			setstr System.Response.Reference0 Alpha;
 			
 			echo "Dialogue 4\w8\w8";
 		)
-		else if $[ $(Reference 1) =~ "5" ] $(
+		else if $[ $(Reference 1) =~ "Dialogue 5" ] $(
 			
 			echo "Dialogue 6";
 		);
@@ -403,15 +397,15 @@ OnCommunicate : $(
 
 <div class="tabcontent Satori">
 <code><pre>
-＊Alpha「　1
+＊Alpha「　Dialogue 1
 ＄Value0【タブ】Alpha
 ：Dialogue 2\w8\w8
 
-＊Alpha「　3
+＊Alpha「　Dialogue 3
 ＄Value0【タブ】Alpha
 ：Dialogue 4\w8\w8
 
-＊Alpha「　5
+＊Alpha「　Dialogue 5
 ：Dialogue 6
 </pre></code>
 </div>
@@ -419,15 +413,13 @@ OnCommunicate : $(
 <div class="tabcontent Misaka">
 <code><pre>
 //Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("1")})};
-{$to=Alpha}
-Dialogue 2\w8\w8
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("Dialogue 1")})};
+{$to=Alpha}Dialogue 2\w8\w8
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("3")})};
-{$to=Alpha}
-Dialogue 4\w8\w8
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("Dialogue 3")})};
+{$to=Alpha}Dialogue 4\w8\w8
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("5")})};
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("Dialogue 5")})};
 Dialogue 6
 </pre></code>
 </div>
@@ -435,9 +427,9 @@ Dialogue 6
 
 <p>As you can see, it's simple to build up a back-and-forth conversation. You simply continue to add checks for specific dialogues, and respond to them. When you want to stop the conversation, you simply omit the line of code that sends it as a communication.</p>
 
-<p>Of course, most dialogue is more organic than this, and it can be a little difficult to keep track of what is what. If you check for specific substrings like this, then you might run into trouble if another dialogue has the same substring, or if the dialogue gets adjusted at any point, including things like typos or sakurascript tags being inserted.</p>
+<p>Of course, most dialogue is more organic than this, and it can be a little difficult to keep track of what is what. It's not ideal to copy the whole dialogue of the other ghost into your check, and even if you check for just substrings, then you might run into trouble if another dialogue has the same substring, or if the dialogue gets changed at any point, including changes like typos or sakurascript tags being inserted.</p>
 
-<p>There's a simple solution for this: you can hide some invisible text after a <code>\e</code> tag. The <code>\e</code> tag tells the baseware that nothing after it should be displayed or executed, so anything after this tag won't show up for the user. However, all the content of the script will still be transmitted to the other ghost, meaning you can use this to send simple information! I like to call this usage "conversation tags", since it's effectively little tags hanging off the end that let you track where in a conversation you are.</p>
+<p>There's a simple solution for this: you can hide some invisible text after a <code>\e</code> tag. The <code>\e</code> tag tells the baseware that nothing after it should be displayed or executed, so anything after this tag won't show up for the user. However, the complete content of the script will still be transmitted to the other ghost including the part after <code>\e</code>, meaning you can use this to send simple information! I like to call this usage "conversation tags", since it's effectively little tags hanging off the end that let you track where in a conversation you are.</p>
 
 <p>Alpha:</p>
 <div id="ConvoTagDemoA">
@@ -545,17 +537,14 @@ OnCommunicate : $(
 <div class="tabcontent Misaka">
 <code><pre>
 $OnTest;
-{$to=Beta}
-The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
+{$to=Beta}The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
 //Misaka has a special system function called inlastsentence to check the contents of the script that was sent.
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:2")})};
-{$to=Beta}
-Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("NiceWeather:2")})};
+{$to=Beta}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
-{$to=Beta}
-The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("NiceWeather:4")})};
+{$to=Beta}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 </div>
@@ -658,15 +647,13 @@ OnCommunicate : $(
 
 <div class="tabcontent Misaka">
 <code><pre>
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:1")})};
-{$to=Alpha}
-Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:1")})};
+{$to=Alpha}Has it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:3")})};
-{$to=Alpha}
-That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:3")})};
+{$to=Alpha}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:5")})};
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:5")})};
 I'll try to make some time soon!
 </pre></code>
 </div>
@@ -680,11 +667,11 @@ I'll try to make some time soon!
 
 
 <h2 id="three_or_more_ghosts">Three or more ghosts</h2>
-<p>A question I've heard somewhat commonly is "can I do this with three (or more) ghosts?" Yes, absolutely. All you have to do is expand the existing logic.</p>
+<p>A question I've been asked now and then is "can I do this with three (or more) ghosts?" Yes, absolutely. All you have to do is expand the logic shown above.</p>
 
 <p>The main drawback of implementing something like this is that all of the potential downsides of direct back-and-forth conversation are compounded. If the user has to run 3 separate ghosts, it becomes even less likely that conversations will be seen, and it's even easier to miss part of what was said. Also, it's more tedious to write, and potentially involves collaboration between even more developers. It's usually not done because it's a hassle! But there's nothing technically stopping you.</p>
 
-<p>Here's an example of a 3 way conversation. Because each ghost chooses which target to send a communication to at the moment it speaks, it doesn't matter what order they speak in. You can just write freely in whatever way you want.</p>
+<p>Here's an example of a 3 way conversation. Because each ghost chooses which target to send a communication to at the moment it speaks, they don't need to speak in a set order. You can just write freely in whatever way you want.</p>
 
 <p>Note that in this case, I've skipped checking reference0 since it will have 2 possible values, and instead I only check for the correct conversation tag. This is okay to do, even for 2-way conversations, if you pick unique enough conversation tags. However, note that it does theoretically make it possible for other ghosts to "hijack" your ghost's conversations by supplying responses with the right tags. (I doubt this would happen though, as it would be quite rude!)</p>
 
@@ -769,12 +756,10 @@ OnCommunicate : $(
 <div class="tabcontent Misaka">
 <code><pre>
 $OnTest;
-{$to=Beta}
-Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1
+{$to=Beta}Hey Beta and Delta, name as many fruits as you can think of, go!\w8\w8\e ThreeWayConvo:1
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:7")})};
-{$to=Beta}
-Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:7")})};
+{$to=Beta}Beta wins! Congrats Beta!\w8\w8\e ThreeWayConvo:8
 </pre></code>
 </div>
 </div>
@@ -899,21 +884,17 @@ OnCommunicate : $(
 
 <div class="tabcontent Misaka">
 <code><pre>
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:1")})};
-{$to=Delta}
-Uhhhh apple\w8\w8\e ThreeWayConvo:2
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:1")})};
+{$to=Delta}Uhhhh apple\w8\w8\e ThreeWayConvo:2
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:3")})};
-{$to=Delta}
-Pear\w8\w8\e ThreeWayConvo:4
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:3")})};
+{$to=Delta}Pear\w8\w8\e ThreeWayConvo:4
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:5")})};
-{$to=Delta}
-Banana\w8\w8\e ThreeWayConvo:6
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:5")})};
+{$to=Delta}Banana\w8\w8\e ThreeWayConvo:6
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:8")})};
-{$to=Delta}
-Yay!\w8\w8\e ThreeWayConvo:9
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:8")})};
+{$to=Delta}Yay!\w8\w8\e ThreeWayConvo:9
 </pre></code>
 </div>
 </div>
@@ -1033,19 +1014,16 @@ OnCommunicate : $(
 
 <div class="tabcontent Misaka">
 <code><pre>
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:2")})};
-{$to=Beta}
-Orange\w8\w8\e ThreeWayConvo:3
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:2")})};
+{$to=Beta}Orange\w8\w8\e ThreeWayConvo:3
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:4")})};
-{$to=Beta}
-Melon\w8\w8\e ThreeWayConvo:5
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:4")})};
+{$to=Beta}Melon\w8\w8\e ThreeWayConvo:5
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:6")})};
-{$to=Alpha}
-That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:6")})};
+{$to=Alpha}That's a berry, that doesn't count--\w8\w8\e ThreeWayConvo:7
 
-$OnCommunicate; {$if ({$inlastsentence("ThreeWayConvo:9")})};
+$_OnGhostCommunicateReceive; {$if ({$inlastsentence("ThreeWayConvo:9")})};
 Aw...
 </pre></code>
 </div>
@@ -1056,25 +1034,25 @@ Aw...
 <p>For this conversation, it reads as follows:</p>
 
 <pre>
-A: Hey Beta and Delta, name as many fruits as you can think of, go!
-B: Uhhhh apple
-D: Orange
-B: Pear
-D: Melon
-B: Banana
-D: That's a berry, that doesn't count--
-A: Beta wins! Congrats Beta!
-B: Yay!
-D: Aw...
+Alpha: Hey Beta and Delta, name as many fruits as you can think of, go!
+Beta:  Uhhhh apple
+Delta: Orange
+Beta:  Pear
+Delta: Melon
+Beta:  Banana
+Delta: That's a berry, that doesn't count--
+Alpha: Beta wins! Congrats Beta!
+Beta:  Yay!
+Delta: Aw...
 </pre>
 
 
 <h2 id="passing_references">Passing references</h2>
-<p>Something else you might want to be able to do when communicating with another ghost is to pass references back and forth. For example, sometimes I want to write a conversation like this:</p>
+<p>Something else you might want to do when communicating with another ghost is pass references back and forth. For example, sometimes I want to write a conversation like this:</p>
 
 <code><pre>
 Alpha: Hey Beta, I'm hungry. Wanna go get food after this?
-Beta: Sure! I'm in the mood for [random food item], how about you?
+Beta:  Sure! I'm in the mood for [random food item], how about you?
 Alpha: Ooh, [food item that was chosen] sounds great. Let's do it!
 </pre></code>
 
@@ -1082,11 +1060,11 @@ Alpha: Ooh, [food item that was chosen] sounds great. Let's do it!
 
 <p>It turns out, in most SHIORI that implement communication, you can send more references than just the one that selects a target. Using that, we can send any information we want.</p>
 
-<p>A very important note here: for compatibility reasons, there is a misalignment in the references here. When you send information via Reference1, the other ghost will receive it as Reference2. If you send it via Reference2, the other ghost will receive it as Reference3, etc. This can be a bit confusing, so be mindful when sending references here.</p>
+<p>A very important note before starting: for compatibility reasons, there is a misalignment in the references here. When you send information via Reference1, the other ghost will receive it as Reference2. If you send it via Reference2, the other ghost will receive it as Reference3, etc. This can be a bit confusing, so be mindful when sending references.</p>
 
 <p>Another note for YAYA users: YAYA as SHIORI has a default limit of 32 references that can be sent at once via communication. You likely won't need more than this, but if you do, you can adjust the setting <code>SHIORI3FW.RES_REF_MAX</code> in the ghost's config file.</p>
 
-<p>Anyway, here is a simple setup to communicate the above. Misaka is only included in the first example because Misaka does not appear to be able to send extra references, only receive them.</p>
+<p>Anyway, here is a simple setup for the example dialogue above. Misaka is only included in the first example because as far as I can tell, Misaka is not able to send extra references, only receive them.</p>
 
 <p>Alpha:</p>
 <div id="ReferenceDemoA">
@@ -1169,10 +1147,9 @@ OnCommunicate : $(
 <div class="tabcontent Misaka">
 <code><pre>
 $OnTest;
-{$to=Beta}
-Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
+{$to=Beta}Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e GetFoodLater:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("GetFoodLater:2")})};
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("GetFoodLater:2")})};
 Ooh, {$reference(2)} sounds great. Let's do it!
 </pre></code>
 </div>
@@ -1258,8 +1235,10 @@ food : tacos, hamburgers, pizza
 <code><pre>
 ＊Alpha「　GetFoodLater:1
 ＄Value0【タブ】Alpha
-＄Value1【タブ】（food）
-：Sure! I'm in the mood for （Value1）, how about you?\w8\w8\e GetFoodLater:2 //TODO check if this works lol
+＄lfood【タブ】（food）
+＄Value1【タブ】（lfood）
+：Sure! I'm in the mood for （lfood）, how about you?\w8\w8\e GetFoodLater:2
+＄lfood【タブ】
 
 ＠food
 tacos
@@ -1269,19 +1248,19 @@ pizza
 </div>
 </div>
 
-<p>And as you can see, now Beta can select any food item, and Alpha will display it in their dialogue too. It isn't necessary for both ghosts to have the word group, the word group can be on one ghost's side and the selection can be sent between them.</p>
+<p>And as you can see, now Beta can select any food item, and Alpha will display it in their dialogue too. It isn't necessary for both ghosts to have the word group, the word group can be on one ghost's side and the selected item can be sent between them.</p>
 
-<p>Just mind that if you wanted them to say the same chosen word again later in the conversation, you'd probably want to send it as Reference1 again rather than Reference2! This is, again, due to the misalignment in the SHIORI/3.0 specification.</p>
+<p>Just mind that if you wanted them to say the same chosen word again later in the conversation, you'd probably want to send it as Reference1 again rather than Reference2, so that it doesn't keep moving further down the reference list! This is, again, due to the misalignment in the SHIORI/3.0 specification.</p>
 
-<p>I will note that it is possible to use additional references like this in place of the conversation tags after <code>\e</code>. You could easily use an additional reference or two to store the conversation name and the place within the conversation. However, due to the misalignment, and the fact that some SHIORI (such as Misaka) are unable to send these references, it may be easier to use conversation tags as I've presented so far. It depends on your needs and how you want to write it!</p>
+<p>I will note that it is possible to use additional references like this in place of the conversation tags after <code>\e</code>. You could easily use an additional reference or two to store the conversation name and the place within the conversation. However, due to the misalignment, and the fact that some SHIORI (such as Misaka) are unable to send these references, it may be easier to use conversation tags as I've presented them so far. It depends on your needs and how you want to write it!</p>
 
 
 <h3 id="using_references_in_order">Using references in order</h3>
-<p>An important note about the above. When you send references like this, you should <strong>use the reference numbers in order without skipping any</strong>. If you want to send additional information, you shouldn't use Reference5 before you have also filled References1-4 with information. Start with Reference1, then Reference2, Reference3, and so on. If you must use a later number for some reason, you should consider filling all the references before it with dummy values.</p>
+<p>An important note about the above. When you send references like this, you should <strong>use the reference numbers in order without skipping any</strong>. If you want to send additional information, you shouldn't use Reference5 before you have also filled References1-4 with information. Start with Reference1, then Reference2, then Reference3, and so on. If you must use a later number for some reason, you should consider filling all the references before it with dummy values.</p>
 
 <p>The reason for this is that each SHIORI handles references a bit differently, and some of them make it tricky to skip around. To avoid issues with references being lost or not being cleaned up after the conversation ends, best practice is to write them in order without skipping numbers.</p>
 
-<p>Some SHIORI may be able to handle skipping around numbers just fine, but it's best to set a good habit early so that you don't run into confusing bugs down the line.</p>
+<p>Some SHIORI may be able to handle skipping around numbers just fine, but it's best to get in the habit of writing them in order so that you don't run into confusing bugs down the line.</p>
 
 
 <h2 id="keeping_text_in_the_balloon">Keeping text in the balloon</h2>
@@ -1293,7 +1272,7 @@ pizza
 
 <p>The approach is very simple. <code>\C</code> (capital C) is a tag which, if placed at the start of a script, keeps the text from the previous script in the balloon and adds onto it. This on its own isn't enough to solve the issue though, because it's possible that another script could interrupt the conversation (such as if the user interacts with the ghost, or if they suddenly do a top of the hour announcement or other unrelated dialogue, etc.).</p>
 
-<p>There is a solution to this issue! It's actually very straightforward, although it only works in SSP. In <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnTranslate">OnTranslate</a>, reference1 contains information about what triggered the event. If it was triggered by communication, it will contain the string "communicate". Therefore, all we need is some code to check if reference1 is "communicate", and if so set a flag to show that we're currently in a conversation. If it's not "communicate", then unset the flag.</p>
+<p>There is a solution to this issue! It's actually very straightforward, although it only works in SSP. In <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_shiori_event.html#OnTranslate">OnTranslate</a>, reference1 contains information about what triggered the event. If it was triggered by communication, it will contain the string "communicate". Therefore, all we need is some code to check if reference1 is "communicate", and if so, set a flag to show that we're currently in a conversation. If it's not "communicate", then unset the flag.</p>
 
 <p>If the flag is set, then at the start of OnCommunicate we want to output <code>\C</code> plus a linebreak or two (depending on what you usually use in your ghost), since we'll want space between the dialogues.</p>
 
@@ -1453,16 +1432,13 @@ $OnTranslate;
 {$InCommunicateConvo=""}
 
 $OnTest;
-{$to=Beta}
-The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
+{$to=Beta}The weather's been pretty nice lately, hasn't it?\w8\w8\e NiceWeather:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:2")})};
-{$to=Beta}
-{$InCommunicateConvo}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("NiceWeather:2")})};
+{$to=Beta}{$InCommunicateConvo}Yeah, not too hot and not too cool.\w8\w8\e NiceWeather:3
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
-{$to=Beta}
-{$InCommunicateConvo}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence("NiceWeather:4")})};
+{$to=Beta}{$InCommunicateConvo}The forecast said it should stay nice for a few more days!\w8\w8\e NiceWeather:5
 </pre></code>
 </div>
 </div>
@@ -1473,7 +1449,7 @@ $OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence("NiceWeather:4")})};
 
 <!--TODO image example-->
 
-<p>To avoid this, I recommend that the first response by the receiving ghost (the one that did not initiate the conversation) start with a <code>\c</code> (lowercase c) tag, which will clear the balloon. That way, even if the <code>\C</code> (uppercase C) tag is added, the balloon is forcibly reset and it can proceed as normal.</p>
+<p>To avoid this, I recommend that at the start of the first response by the receiving ghost (the one that did not initiate the conversation), a <code>\c</code> (lowercase c) tag should be written. That will clear the balloon,  so that even if the <code>\C</code> (uppercase C) tag is added, the balloon is forcibly reset and it can proceed as normal.</p>
 
 <p>Beta:</p>
 <div id="ConvoTagDemoB">
@@ -1623,21 +1599,19 @@ $OnTranslate; {$if ({$reference(1)}==communicate)};
 $OnTranslate;
 {$InCommunicateConvo=""}
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:1")})};
-{$to=Alpha}
-\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:1")})};
+{$to=Alpha}\cHas it? I haven't been outside much the last few days, so I haven't been paying attention to it.\w8\w8\e NiceWeather:2
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:3")})};
-{$to=Alpha}
-{$InCommunicateConvo}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:3")})};
+{$to=Alpha}{$InCommunicateConvo}That does sound nice, I'll have to see if I can pry myself away from my work.\w8\w8\e NiceWeather:4
 
-$OnCommunicate; {$if ({$sender}==Alpha && {$inlastsentence("NiceWeather:5")})};
+$_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceWeather:5")})};
 {$InCommunicateConvo}I'll try to make some time soon!
 </pre></code>
 </div>
 </div>
 
-<p>That's it! With just a little bit of added code, and careful placement of a few <code>\c</code> (lowercase c) tags, you can have easily readable conversations. The other involved ghost doesn't even have to implement this system, it can be used asymmetrically.</p>
+<p>That's it! With just a little bit of added code, and careful placement of a few <code>\c</code> (lowercase c) tags, you can have easily readable conversations. The other involved ghost doesn't have to implement this system, it can be used asymmetrically.</p>
 
 <p>A note for ghosts with multiple characters: because <code>\c</code> is a per-character tag, if your ghost has multiple characters, you will need to make sure you apply <code>\c</code> to each of them to ensure their balloons clear appropriately. You can also use <code>\b[-1]</code> if you want to entirely hide a balloon. Depending on your ghost, it may make sense to create a function to use as a shortcut for this.</p>
 
@@ -1663,7 +1637,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather"
 }
 
 Commu.Beta.NiceWeather : array
@@ -1680,7 +1654,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather"
 }
 
 Commu.Beta.NiceWeather.0
@@ -1700,7 +1674,7 @@ Commu.Beta.NiceWeather.1
 talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
-	The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
+	The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather
 }
 
 talk Commu@Beta@NiceWeather@0
@@ -1720,7 +1694,7 @@ talk Commu@Beta@NiceWeather@1
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather"
 )
 
 commu.Beta.NiceWeather.0 : "Yeah, not too hot and not too cool."
@@ -1732,7 +1706,7 @@ commu.Beta.NiceWeather.1 : "The forecast said it should stay nice for a few more
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
+：The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather
 
 ＃If you're writing a ghost in Japanese (こんにちは！) then you can localize these names to be easier for you to type. I left comments in the code setup for this that indicate where you need to change it.
 ＊Commu.Beta.NiceWeather.0
@@ -1826,7 +1800,7 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 </div>
 </div>
 
-<p><em>Much</em> lighter syntax for some of these, especially for the default YAYA version (we'll look at why there's an alternate version a bit later). I took inspiration from the way that chain dialogues are written in YAYA, and wanted to be able to write dialogues without having to write any checks at all. When either ghost runs out of responses, they will automatically stop the conversation. (For SHIORI which cannot implement the automation code, they may need to have some sort of handling to avoid sending a generic response when they receive a communication but have no further responses.)</p>
+<p><em>Much</em> lighter syntax for some of these, especially for the default YAYA version and Kawari. (We'll look at why there's an alternate YAYA version a bit later.) I took inspiration from the way that chain dialogues are written in YAYA, and wanted to be able to write dialogues without having to write any checks at all. When either ghost runs out of responses, they will automatically stop the conversation. (For SHIORI which cannot implement the automation code, they may need to have some sort of handling to avoid sending a duplicate response when they receive a communication but have no further responses. There's an example of this with Misaka at the end.)</p>
 
 <p>This setup only works for back-and-forth between two ghosts, but I think that covers most use cases, so I decided to focus on that and keep it simple.</p>
 
@@ -1836,7 +1810,7 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 
 
 <h3 id="basic_usage_of_the_automation">Basic usage of the automation</h3>
-<p>To start a communication with another ghost, you do it like you would normally in that SHIORI, but you also add a special tag after the end of your dialogue, after a <code>\e</code>. In all SHIORI, that tag looks like this: <code>:commuconvo>ConversationName</code></p>
+<p>To start a communication with another ghost, you do it like you would normally in that SHIORI, but you also add a special conversation tag after the end of your dialogue. In all SHIORI, that tag looks like this: <code>:commuconvo>ConversationName</code></p>
 
 <p>Replace "ConversationName" with the name you want for the conversation. This name will be used as part of a function name for both ghosts, so make sure that it is valid to use in a function name. You should keep the following in mind when choosing a name:</p>
 
@@ -1850,34 +1824,57 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 	<li><p>It's best to stick to only alphanumeric characters and underscores (although I think in most cases, names in Japanese will probably also be fine).</p></li>
 </ul>
 
-<p>This syntax takes inspiration from YAYA's chain syntax, although I made some modifications since Misaka is unable to parse certain characters. If it helps, you can think of the <code>&gt;</code> character as being like the "jump" syntax in Satori and Aosora, jumping you to a communication conversation.</p>
-
-<p>Because the automation code automatically checks which ghost you've received a communication from before you respond, you don't need to specify which ghost the conversation is for in the conversation name. If you communicate with two different ghosts and use the same conversation name for each, it will work just fine, as long as the ghosts have different sakura names. (e.g., you don't need to write "BetaConvo1" and "DeltaConvo1" to avoid names overlapping, you can just have a conversation for each ghost called "Convo1". Although I would recommend a more descriptive name!)</p>
+<p>This syntax also takes inspiration from YAYA's chain syntax, although I made some modifications since Misaka is unable to parse certain characters. If it helps, you can think of the <code>&gt;</code> character as being like the "jump" syntax in Satori and Aosora, jumping you to a communication conversation with that name.</p>
 
 <p>When receiving communication from another ghost using this system (whether they initiated the conversation or are replying to what you sent), the automation code attempts to call a function named in a particular way. <em>In general</em> the name format is "Commu" + the name of the sakura of the ghost that you're receiving the communication from + the name of the conversation + the index of the conversation, with separators between each. However, the details are slightly different between SHIORI, so take a look these examples.</p>
 
-<p>YAYA is a little special and uses an array function:</p>
-<code>Commu.SakuraName.ConversationName : array</code>
+<!-- TODO find a better way to separate these later... -->
+<ul id="shiori_function_name_format_samples">
+	<li>
+	<p>YAYA is a little special and uses an array function:</p>
+	<code>Commu.SakuraName.ConversationName : array</code>
+	<br>
+	<br>
+	</li>
 
-<p>YAYA also has an alternative formatting, which will be explained later:</p>
-<code>Commu.SakuraName.ConversationName.#</code>
+	<li>
+	<p>YAYA also has an alternative formatting, which will be explained later:</p>
+	<code>Commu.SakuraName.ConversationName.#</code>
+	<br>
+	<br>
+	</li>
 
-<p>Aosora uses <code>@</code> as separators because <code>.</code> cannot be used:</p>
-<code>Commu@SakuraName@ConversationName@#</code>
+	<li>
+	<p>Aosora uses <code>@</code> as separators because <code>.</code> cannot be used:</p>
+	<code>Commu@SakuraName@ConversationName@#</code>
+	<br>
+	<br>
+	</li>
 
-<p>Kawari has "commu" in lowercase because it fits the formatting of CHIPS Template better:</p>
-<code>commu.SakuraName.ConversationName.#</code>
+	<li>
+	<p>Kawari has "commu" in lowercase because it fits the formatting of CHIPS Template better:</p>
+	<code>commu.SakuraName.ConversationName.#</code>
+	<br>
+	<br>
+	</li>
 
-<p>Satori is exactly the same as the YAYA alternative formatting:</p>
-<code>Commu.SakuraName.ConversationName.#</code>
+	<li>
+	<p>Satori is exactly the same as the YAYA alternative formatting:</p>
+	<code>Commu.SakuraName.ConversationName.#</code>
+	</li>
+</ul>
 
-<p>For all of these, you would of course replace "SakuraName" with the actual sakura name of the ghost that sent the communication (and same with the conversation name). Some sakura names may have invalid characters in them, there are some notes later on about how to handle this.</p>
+
+
+<p>For all of these, you would of course replace "SakuraName" with the actual sakura name of the ghost that sent the communication, and replace the conversation name with the conversation name you specified. Some ghosts may have Sakura names that have invalid characters in them, there are some notes later on about how to handle this.</p>
 
 <p>The <code>#</code> in each of these is just a placeholder for the index. The index starts at 0 and counts up by 1 each time this ghost responds. Each ghost has their own index, so each starts at 0 and counts up without skipping any numbers.</p>
 
 <p>For YAYA's default formatting in particular, a function with an array modifier is used instead. With this setup, all of the dialogues are contained in a single function, and there is no need to manually write an index. Each entry in the array is called by the index number of the conversation, even though you cannot see it.</p>
 
-<p>Let's see a longer sample conversation now, where the automation really shines, and you can see exactly how the basic usage works.</p>
+<p>Because the Sakura name of the ghost you are communicating with is used as a part of the function naming scheme, you can have conversations with different ghosts that use the same conversation name. It will work fine as long as the ghosts have different Sakura names. (e.g., you don't need to write "BetaConvo1" and "DeltaConvo1" to avoid names overlapping, you can just have a conversation for each ghost called "Convo1". Although I would recommend choosing more descriptive names!)</p>
+
+<p>Let's see a longer sample conversation now so that you can see the syntax again, and so you can see an even better example of how much lighter it can be.</p>
 
 <p>Alpha:</p>
 <div id="AutomationLongA">
@@ -1895,7 +1892,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions"
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions"
 }
 
 Commu.Beta.CoffeeOpinions : array
@@ -1914,7 +1911,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions"
+	"The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions"
 }
 
 Commu.Beta.CoffeeOpinions.0
@@ -1944,7 +1941,7 @@ Commu.Beta.CoffeeOpinions.3
 talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
-	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions
 }
 
 talk Commu@Beta@CoffeeOpinions@0
@@ -1974,7 +1971,7 @@ talk Commu@Beta@CoffeeOpinions@3
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
+	The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions
 )
 
 commu.Beta.CoffeeOpinions.0 : "Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?"
@@ -1988,7 +1985,7 @@ commu.Beta.CoffeeOpinions.3 : "Fine. While they're busy drinking mild poison, I'
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\w8\w8\e:commuconvo>CoffeeOpinions
+：The best kind of coffee is no coffee. The second best is cheap instant coffee with as much creamer as you can fit in the cup.\e:commuconvo>CoffeeOpinions
 
 ＊Commu.Beta.CoffeeOpinions.0
 ：Not at all! Coffee tastes bad and gets you addicted to caffeine. What's even to like about it?
@@ -2118,7 +2115,7 @@ commu.Alpha.CoffeeOpinions.4 : "... You cannot be serious."
 
 
 <h3 id="additional_capabilities">Additional capabilities</h3>
-<p>Making the syntax simple isn't the only trick the automation code has up its sleeve! There are a few other things we can do with it as well so that you don't lose any functionality, and to make a few things easier.</p>
+<p>Making the syntax simple isn't the only trick the automation code has up its sleeve! There are a few other things we can do with it as well for better quality of life, and to avoid losing functionality that you'd get from writing communication by hand as much as possible.</p>
 
 <h4 id="sending_references_through_the_automation">Sending references through the automation</h4>
 <p>As mentioned in the prior section on sending references, sometimes you want to exchange some sort of information between ghosts so that you can use it as part of the dialogue, etc. However, there were two problems: the first is that the misalignment of references can be confusing and easy to forget about, and the second is that if you wanted to send some information but not use it immediately, you'd have to save that information or continually send it back and forth. The automation code neatly solves both of these problems.</p>
@@ -2141,7 +2138,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+	"Hey Beta, I'm hungry. Wanna go get food after this?\e:commuconvo>GetFoodLater"
 }
 
 Commu.Beta.GetFoodLater : array
@@ -2157,7 +2154,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+	"Hey Beta, I'm hungry. Wanna go get food after this?\e:commuconvo>GetFoodLater"
 }
 
 Commu.Beta.GetFoodLater.0
@@ -2172,7 +2169,7 @@ Commu.Beta.GetFoodLater.0
 talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
-	Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater
+	Hey Beta, I'm hungry. Wanna go get food after this?\e:commuconvo>GetFoodLater
 }
 
 //Note that you have to add (arg) here to receive the argument. You can make it whatever name you like, of course.
@@ -2189,7 +2186,7 @@ talk Commu@Beta@GetFoodLater@0(arg)
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater"
+	"Hey Beta, I'm hungry. Wanna go get food after this?\e:commuconvo>GetFoodLater"
 )
 
 commu.Beta.GetFoodLater.0 : "Ooh, "${CC.arg1}" sounds great. Lets do it!"
@@ -2200,7 +2197,7 @@ commu.Beta.GetFoodLater.0 : "Ooh, "${CC.arg1}" sounds great. Lets do it!"
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：Hey Beta, I'm hungry. Wanna go get food after this?\w8\w8\e:commuconvo>GetFoodLater
+：Hey Beta, I'm hungry. Wanna go get food after this?\e:commuconvo>GetFoodLater
 
 ＊Commu.Beta.GetFoodLater.0
 ：Ooh, （Ａ１） sounds great. Let's do it!
@@ -2292,8 +2289,10 @@ food : tacos, hamburgers, pizza
 <div class="tabcontent Satori">
 <code><pre>
 ＊Commu.Alpha.GetFoodLater.0
-＄Value1【タブ】（food）
-：\cSure! I'm in the mood for （Value1）, how about you? //TODO check later lol, as above
+＄lfood【タブ】（food）
+＄Value1【タブ】（lfood）
+：\cSure! I'm in the mood for （lfood）, how about you?
+＄lfood【タブ】
 
 ＠food
 tacos
@@ -2305,7 +2304,9 @@ pizza
 
 <p>As you can see, when you send information as Reference1, it will appear on the other ghost's end as argument 1, in whatever form arguments take. (Note the exception for Kawari, which uses global variables instead.)</p>
 
-<p>However, this isn't the only difference. The other helpful thing here is that, during a conversation, <strong>any references you add will persist until the conversation ends.</strong> The automation code automatically sends the received references back to the other ghost, and each ghost will continue to do this for the duration of the conversation. So if you specify something as Reference1, you can then refer back to Reference1 later and it will still hold the same value. Using this, you can easily build up a conversation in which multiple values are stored persistently and referred back to.</p>
+<p>However, this isn't the only difference. Another helpful thing is that during a conversation <strong>any references you add will persist until the conversation ends.</strong> The automation code automatically sends the received references back to the other ghost, and each ghost will continue to do this for the duration of the conversation. So if you specify something as Reference1, you can then refer back to Reference1 later and it will still hold the same value. Using this, you can easily build up a conversation in which multiple values are stored persistently and referred back to.</p>
+
+<p>(Note that if you are communicating with a SHIORI that is not able to send additional reference data, this functionality will not work.)</p>
 
 <p>Alpha:</p>
 <div id="AutomationReferencePersistA">
@@ -2325,7 +2326,7 @@ OnTest
 	res_reference1 = patterned
 	res_reference2 = sibling
 	
-	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\w8\w8\e:commuconvo>WrappingPaper"
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>WrappingPaper"
 }
 
 patterned
@@ -2362,7 +2363,7 @@ OnTest
 	res_reference1 = patterned
 	res_reference2 = sibling
 	
-	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\w8\w8\e:commuconvo>WrappingPaper"
+	"Hey, remember how I said I wanted to get %(res_reference1) wrapping paper for that gift I'm giving my %(res_reference2)?\e:commuconvo>WrappingPaper"
 }
 
 patterned
@@ -2411,7 +2412,7 @@ talk OnTest
 		Shiori.ResponseReference.Add(lpatterned);
 		Shiori.ResponseReference.Add(lsibling);
 	}
-	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my {lsibling}?\w8\w8\e:commuconvo>WrappingPaper
+	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my {lsibling}?\e:commuconvo>WrappingPaper
 }
 
 function patterned
@@ -2461,7 +2462,7 @@ OnTest : (
 	$(setstr System.Response.Reference1 ${@patterned})
 	$(setstr System.Response.Reference2 ${@sibling})
 	
-	"Hey, remember how I said I wanted to get "${@patterned}" wrapping paper for that gift I'm giving my "${@sibling}"?\w8\w8\e:commuconvo>WrappingPaper"
+	"Hey, remember how I said I wanted to get "${@patterned}" wrapping paper for that gift I'm giving my "${@sibling}"?\e:commuconvo>WrappingPaper"
 )
 
 patterned : stripey, "polka dot", plaid, checkered
@@ -2477,9 +2478,13 @@ commu.Beta.WrappingPaper.2 : "My "${CC.arg2}" will have to make do with glittery
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-＄Value1【タブ】（patterned）
-＄Value2【タブ】（sibling）
-：Hey, remember how I said I wanted to get （Value1） wrapping paper for that gift I'm giving my （Value2）?\w8\w8\e:commuconvo>WrappingPaper
+＄lpatterned【タブ】（patterned）
+＄Value1【タブ】（lpatterned）
+＄lsibling【タブ】（sibling）
+＄Value2【タブ】（lsibling）
+：Hey, remember how I said I wanted to get （lpatterned） wrapping paper for that gift I'm giving my （lsibling）?\e:commuconvo>WrappingPaper
+＄lpatterned【タブ】
+＄lsibling【タブ】
 
 ＠patterned
 stripey
@@ -2593,13 +2598,13 @@ commu.Alpha.WrappingPaper.2 : "Yikes, "${CC.arg1}" scalpers!? What's the world c
 <h5 id="special_considerations_for_yaya">Special considerations for YAYA</h5>
 <p>You will have noticed in the above sections that I provided two versions of the syntax for YAYA. Why is that?</p>
 
-<p>Well, it's because YAYA has an additional complication when sending references. YAYA is a SHIORI where you write multiple dialogues in one function, instead of having them in discrete "blocks". This makes it great for quickly creating pools of dialogue, especially in cases where you want parts of that dialogue to be sectioned off based on some condition. It also means that YAYA can have the slimmest syntax with this automation code, because we can write one array function and list dialogues in it without needing to write any additional checks. But it does have a major drawback that is relevant here.</p>
+<p>Well, it's because YAYA has an additional complication when sending references. YAYA is a SHIORI where you write multiple dialogues in one function, instead of having them in discrete "blocks". This makes it great for quickly creating pools of dialogue, especially in cases where you want parts of that dialogue to be sectioned off based on some condition. It also means that YAYA can have the slimmest syntax with this automation code, because we can write one array function and list dialogues in it without needing to write anything additional. But it does have a major drawback that is relevant here.</p>
 
 <p><strong>In YAYA, you <em>cannot</em> affix a variable change to a specific dialogue without taking additional steps.</strong> All of the code in a function is executed first, and <em>then</em> a dialogue is selected from all available "output candidates". This separation is a key principle to keep in mind when using YAYA, because it dictates how certain things need to be structured.</p>
 
-<p>Normally, it's possible to get around this by using the <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_raise,event_name,r0,r1,r2..._">\![raise]</a> tag to raise a separate event that does the variable change. Because the <code>\![raise]</code> tag is executed <em>by the baseware</em> and not by YAYA, it is only executed when the baseware reaches that tag while playing out that script. So, the variable change only happens if that dialogue is chosen.</p>
+<p>Normally, it's possible to get around this by using the <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_raise,event_name,r0,r1,r2..._">\![raise]</a> tag to raise a separate event that does the variable change. Because the <code>\![raise]</code> tag is run <em>by the baseware</em> and not by YAYA, it is only run when the baseware reaches that tag while playing out that script. So, the variable change only happens if that dialogue is chosen and displayed.</p>
 
-<p>This is easier to visualize if you use an <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_embed,event_name,r0,r1,r2..._">\![embed]</a> tag and watch the script log. Embed tags are similar to raise tags, but they are made to embed the results of certain operations (like the property system) in dialogue. They're useful here because you can visibly see in SSP's script log the moment that the embed tag is executed.</p>
+<p>This is easier to visualize if you use an <a href="https://ukagakadreamteam.github.io/ukadoc/manual/list_sakura_script.html#_!_embed,event_name,r0,r1,r2..._">\![embed]</a> tag and watch the script log. Embed tags are similar to raise tags, but they are made to embed the results of certain operations (mainly those of the property system) in dialogue. They're useful here because you can visibly see in SSP's script log the moment that the embed tag is run.</p>
 
 <code><pre>
 OnTest
@@ -2614,9 +2619,9 @@ OnEmbedDemo
 }
 </pre></code>
 
-<img src="back-and-forth_conversations/embed_tag_execution_timing.gif" alt="The above script is executed. Separate entries appear in SSP's script log for the script in OnTest and the fragment in OnEmbedDemo. The fragment only appears at the moment the embed tag is reached.">
+<img src="back-and-forth_communication/embed_tag_execution_timing.gif" alt="The above script is run. Separate entries appear in SSP's script log for the script in OnTest and the fragment in OnEmbedDemo. The fragment only appears at the moment the embed tag is reached.">
 
-<p>However, using a raise tag won't work in the case of communication because the <code>res_reference</code> variables are a bit special. If you try to raise a separate function, you will find that the values are not sent, and instead are just saved as though they were ordinary variables. They'll be left in your ghost's save file unless you later overwrite them with res_reference values used properly in communication, after which they'll be deleted properly.</p>
+<p>However, using a raise tag won't work in the case of communication because the <code>res_reference</code> variables are a bit special. If you try to raise a separate function, you will find that the values are not sent, and instead are just saved as though they were ordinary variables. They'll be left in your ghost's save file unless you later overwrite them by using those same <code>res_reference</code> variables in a properly formatted communication, after which they'll be deleted as intended.</p>
 
 <p>I came up with two solutions for this problem. The first is that, since the argument numbers are made to match the reference numbers, that means <code>_argv[0]</code> doesn't actually contain anything. It's blank, because the actual reference0 is taken up by the ghost name. So, in <em>YAYA only,</em> I made argument 0 contain the index number of which response will be chosen. With this information, we can write a check that only sets the <code>res_reference</code> variable when that specific part of the conversation is reached.</p>
 
@@ -2626,7 +2631,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\w8\w8\e:commuconvo>DoSomethingFun"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2638,9 +2643,11 @@ groceryshopping
 
 Commu.Beta.DoSomethingFun : array
 {
-	"I was thinking we could do something fun~"
+	//I wrote it separately up here, but you could also write it directly next to the line it applies to.
 	if _argv[0] == 1; res_reference1 = groceryshopping
-	"We could go %(res_reference1)!" //It's res_reference1 in this case and not _argv[1] because we just set this variable right before this dialogue is sent
+	
+	"I was thinking we could do something fun~"
+	"We could go %(res_reference1)!" //It's res_reference1 in this case and not _argv[1] because we just set this variable right before the dialogue is sent
 	"Yeah, but it's way more boring that"
 	"Aw, c'mon!"
 }
@@ -2666,7 +2673,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = groceryshopping
 	
-	"Hey Beta, do you have any plans tomorrow?\w8\w8\e:commuconvo>DoSomethingFun"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2696,9 +2703,9 @@ Commu.Alpha.DoSomethingFun : array
 }
 </pre></code>
 
-<p>However, depending on where you're initiating communication from, this solution may not work easily for you. It also would only allow you to set references from the ghost starting the conversation, if you wanted to set references with the ghost receiving the conversation you'd have to use the index method described above.</p>
+<p>However, depending on what function you're initiating communication from, this solution may not work easily for you. It also would only allow you to set references from the ghost starting the conversation; if you wanted to set references with the ghost receiving the conversation you'd still have to use the index method described above.</p>
 
-<p>If you like this formatting and this solution makes sense for you, go ahead and use it. But if you find this confusing or difficult to use, that's where the alternate formatting comes in.</p>
+<p>If you like this formatting and this solution makes sense for you, go ahead and use it. But if you find this confusing or difficult to use, that's where the alternative formatting comes in.</p>
 
 <p>Simply put, I gave the YAYA setup the option to behave more like the other SHIORI. If you write function names with the correct formatting, those will be prioritized and called instead. And since they are discrete functions, it's easy to set references in them without additional checks.</p>
 
@@ -2708,7 +2715,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\w8\w8\e:commuconvo>DoSomethingFun"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2764,7 +2771,7 @@ Commu.Alpha.DoSomethingFun.3
 }
 </pre></code>
 
-<p>In general, I recommend the array function formatting if you're not going to be using references, and the discrete functions formatting if you're going to be using references. However, you can use whichever is comfortable for you at any time.</p>
+<p>In general, I recommend the array function formatting if you're not going to be using references, and the discrete functions formatting if you are. However, you can use whichever is comfortable for you at any time.</p>
 
 <p>In addition, you can mix and match the formatting, though it does require you to be aware of the array index.</p>
 
@@ -2776,7 +2783,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Hey Beta, do you have any plans tomorrow?\w8\w8\e:commuconvo>DoSomethingFun"
+	"Hey Beta, do you have any plans tomorrow?\e:commuconvo>DoSomethingFun"
 }
 
 groceryshopping
@@ -2824,7 +2831,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather"
+	"The weather's been pretty nice lately, hasn't it?\e:commuconvo>NiceWeather"
 }
 
 Commu.Beta.NiceWeather : array
@@ -2874,7 +2881,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = food
 	
-	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\w8\w8\e:commuconvo>FoodOrBookClub"
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>FoodOrBookClub"
 }
 
 food
@@ -2905,7 +2912,7 @@ OnTest
 	res_reference0 = "Beta"
 	res_reference1 = food
 	
-	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\w8\w8\e:commuconvo>FoodOrBookClub"
+	"Hey, wanna go get something to eat after this? I'm in the mood for %(res_reference1).\e:commuconvo>FoodOrBookClub"
 }
 
 food
@@ -2942,7 +2949,7 @@ talk OnTest
 		local lfood = food();
 		Shiori.ResponseReference.Add(lfood);
 	}
-	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\w8\w8\e:commuconvo>FoodOrBookClub
+	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\e:commuconvo>FoodOrBookClub
 }
 
 function food
@@ -2979,7 +2986,7 @@ OnTest : (
 	$(setstr @food ${food})
 	$(setstr System.Response.Reference1 ${@food})
 	
-	"Hey, wanna go get something to eat after this? I'm in the mood for "${@food}".\w8\w8\e:commuconvo>FoodOrBookClub"
+	"Hey, wanna go get something to eat after this? I'm in the mood for "${@food}".\e:commuconvo>FoodOrBookClub"
 )
 
 food : pizza, burgers, sushi, tacos
@@ -2993,10 +3000,11 @@ commu.Beta.FoodOrBookClubBranch.0 : "Oh oops, I forgot about your book club! ...
 
 <div class="tabcontent Satori">
 <code><pre>
-＊OnTest
 ＄Value0【タブ】Beta
-＄Value1【タブ】（food）
-：Hey, wanna go get something to eat after this? I'm in the mood for （Value1）.\w8\w8\e:commuconvo>FoodOrBookClub
+＄lfood【タブ】（food）
+＄Value1【タブ】（lfood）
+：Hey, wanna go get something to eat after this? I'm in the mood for （lfood）.\e:commuconvo>FoodOrBookClub
+＄lfood【タブ】
 
 ＠food
 pizza
@@ -3084,7 +3092,7 @@ talk Commu@Alpha@FoodOrBookClub@0
 
 talk FoodOrBookClubThursday
 {
-	\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch
+	\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvo>FoodOrBookClubBranch
 }
 
 talk FoodOrBookClubOtherDay
@@ -3107,7 +3115,7 @@ talk Commu@Alpha@FoodOrBookClubBranch@0
 <div class="tabcontent Kawari">
 <code><pre>
 commu.Alpha.FoodOrBookClub.0 : $(
-	if $[$(date %w) == 4] "\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch"
+	if $[$(date %w) == 4] "\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvo>FoodOrBookClubBranch"
 	else "\cSure, why not?"
 )
 
@@ -3120,12 +3128,11 @@ commu.Alpha.FoodOrBookClubBranch.0 : "Nah, that's alright. Snacks are decided in
 <div class="tabcontent Satori">
 <code><pre>
 ＊Commu.Alpha.FoodOrBookClub.0
-＃TODO this absolutely has to be tested lol
 ＞FoodOrBookClubThursday【タブ】（現在曜日）＝＝木
 ＞FoodOrBookClubOtherDay
 
 ＊FoodOrBookClubThursday
-：\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\w8\w8\e:commuconvo>FoodOrBookClubBranch
+：\cSorry, can't. It's Thursday, that means it's book club night. Tomorrow though?\e:commuconvo>FoodOrBookClubBranch
 
 ＊FoodOrBookClubOtherDay
 ：\cSure, why not?
@@ -3139,7 +3146,7 @@ commu.Alpha.FoodOrBookClubBranch.0 : "Nah, that's alright. Snacks are decided in
 </div>
 </div>
 
-<p>Note that each SHIORI approaches doing a selection at random a little differently. In particular, watch out if you're using YAYA since just adding brackets in an array function won't actually cause it to select randomly from the options, you have to specify that it should be a random selection. (This is another case where the discrete function formatting may be easier to use.)</p>
+<p>Note that each SHIORI approaches doing a selection at random a little differently. In particular, watch out if you're using YAYA, since just adding brackets in an array function won't cause it to select randomly from the options. You have to specify that it should be a random selection. (This is another case where the discrete function formatting may be easier to use.)</p>
 
 <p>Alpha:</p>
 <div id="AutomationRandomBranchA">
@@ -3157,7 +3164,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling"
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling"
 }
 
 Commu.Beta.FortuneTelling : array
@@ -3194,7 +3201,7 @@ OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling"
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling"
 }
 
 Commu.Beta.FortuneTelling.0
@@ -3234,7 +3241,7 @@ Commu.Beta.FortuneTellingYellow.0
 talk OnTest
 {
 	%{ Shiori.ResponseReference.Add("Beta"); }
-	Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
+	Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling
 }
 
 talk Commu@Beta@FortuneTelling@0
@@ -3274,7 +3281,7 @@ talk Commu@Beta@FortuneTellingYellow@0
 OnTest : (
 	$(setstr System.Response.Reference0 Beta)
 	
-	"Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling"
+	"Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling"
 )
 
 commu.Beta.FortuneTelling.0 : "But I got a better fortune teller this time, I swear!"
@@ -3291,7 +3298,7 @@ commu.Beta.FortuneTellingYellow.0 : "A good choice nonetheless, associated with 
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-：Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
+：Fortune time! Pick a color and I'll tell your fortune.\e:commuconvo>FortuneTelling
 
 ＊Commu.Beta.FortuneTelling.0
 ：But I got a better fortune teller this time, I swear!
@@ -3328,14 +3335,15 @@ commu.Beta.FortuneTellingYellow.0 : "A good choice nonetheless, associated with 
 <code><pre>
 Commu.Alpha.FortuneTelling : array
 {
+	//This whole block in the "random" is array index 0.
 	random : {
-		"\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-		"\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-		"\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-		"\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+		"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+		"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+		"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 		"\cNo thanks, your fortunes are always weird."
 	}
-	"No way. Not happening."
+	"No way. Not happening." //This is array index 1.
 }
 
 Commu.Alpha.FortuneTellingBlue : array
@@ -3364,10 +3372,10 @@ Commu.Alpha.FortuneTellingYellow : array
 <code><pre>
 Commu.Alpha.FortuneTelling.0
 {
-	"\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-	"\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-	"\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-	"\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+	"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+	"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+	"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 	"\cNo thanks, your fortunes are always weird."
 }
 
@@ -3402,22 +3410,22 @@ Commu.Alpha.FortuneTellingYellow.0
 <code><pre>
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
+	\cHm... how about blue?\e:commuconvo>FortuneTellingBlue
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
+	\cLet's go with red.\e:commuconvo>FortuneTellingRed
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
+	\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
+	\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow
 }
 
 talk Commu@Alpha@FortuneTelling@0
@@ -3454,10 +3462,10 @@ talk Commu@Alpha@FortuneTellingYellow@0
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 
 commu.Alpha.FortuneTelling.0 : "\cNo thanks, your fortunes are always weird."
 commu.Alpha.FortuneTelling.1 : "No way. Not happening."
@@ -3472,16 +3480,16 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 <div class="tabcontent Satori">
 <code><pre>
 ＊Commu.Alpha.FortuneTelling.0
-：\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
+：\cHm... how about blue?\e:commuconvo>FortuneTellingBlue
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
+：\cLet's go with red.\e:commuconvo>FortuneTellingRed
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
+：\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
+：\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow
 
 ＊Commu.Alpha.FortuneTelling.0
 ：\cNo thanks, your fortunes are always weird.
@@ -3504,43 +3512,41 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 </div>
 </div>
 
-
-
 <p>Write as many branches as your heart desires! Just mind that every time you start a conversation, the index starts at 0. That means you cannot branch out to a new conversation, and then return to the old one at the place you left it.</p>
 
 
 <h4 id="chains_for_yaya">Chains (for YAYA)</h4>
 <p>A special note for YAYA about chains. If you wanted to start a communication dialogue that is also a chain (meaning your ghost will talk about this conversation later, or start a new conversation, etc.), you can do that. Such a feature might be prone to buggy behavior if you're not careful with it, but I will note it for those curious.</p>
 
-<p>In YAYA, chains are started by placing the tag <code>:chain=</code> in a dialogue (usually immediately after <code>\e</code>) and then a chain name). This will conflict with the automation code, unless you write it in a very specific way.</p>
+<p>In YAYA, chains are started by placing the tag <code>:chain=</code> in a dialogue (usually immediately after <code>\e</code>) and then writing a chain name after it. This will conflict with the automation code, unless you write it in a very specific way.</p>
 
 <p>In the <em>first dialogue which starts a conversation</em> you can write the automation code's tag first, then the character 0x01, and then the chain syntax. As will be shown in a later section, the automation code only considers characters written between its tag and a 0x01 that comes after it (if present).</p>
 
-<p>Normally this 0x01 character is placed automatically by the automation code in all dialogues other than the initial one, but if you place one yourself, you can sneak in whatever else you want after it in the string. In YAYA you can easily write this character with <code>%(C_BYTE1)</code>, which would give you something like this:</p>
+<p>Normally this 0x01 character is placed by the automation code in all dialogues other than the initial one, but if you place one yourself, you can sneak in whatever else you want after it in the string. In YAYA you can easily write this character with <code>%(C_BYTE1)</code>, which would give you something like this:</p>
 
 <code><pre>
 OnTest
 {
 	res_reference0 = "Beta"
 	
-	"Initial conversation with Beta\w8\w8\e:commuconvo>ChainConvo1%(C_BYTE1):chain=BetaCommuChain"
+	"Initial conversation with Beta\e:commuconvo>ChainConvo1%(C_BYTE1):chain=BetaCommuChain"
 }
 
 BetaCommuChain
 {{CHAIN
 	res_reference0 = "Beta"
 	
-	"Second conversation with Beta after some time has passed.\w8\w8\e:commuconvo>ChainConvo2"
+	"Second conversation with Beta after some time has passed.\e:commuconvo>ChainConvo2"
 }}CHAIN
 </pre></code>
 
 <p>You may run into issues with this, such as if the target ghost got closed before the chain dialogue could occur, but it may be something interesting to play around with anyway.</p>
 
-<p>Other SHIORI that have chain functionality should also be able to create chains, but only YAYA is listed here because it's the only one I know that puts the chain syntax in the string itself, and thus requires special attention.</p>
+<p>Other SHIORI that have chain functionality should also be able to create chains, but only YAYA is listed here because it's the only one that I know puts the chain syntax in the dialogue string itself, and thus requires special attention.</p>
 
 
 <h3 id="implementing_the_automation">Implementing the automation</h3>
-<p>You can obtain the code itself here:</p>
+<p>You can obtain the automation code here:</p>
 <ul>
 	<li><p><a href="TODO">YAYA version</a></p></li>
 	<li><p><a href="TODO">Aosora version</a></p></li>
@@ -3550,16 +3556,16 @@ BetaCommuChain
 
 <p>The automation code can be added into OnCommunicate, and can be used alongside other communication code that you already have. This automation only takes over if the <code>:commuconvo></code> tag is found in a script.</p>
 
-<p>To get the full effect of not clearing the balloon between each response, there is also a part to be inserted into OnTranslate.</p>
+<p>To get the full effect of not clearing the balloon between each response, and pausing between responses, there is also a part to be inserted into OnTranslate.</p>
 
 
 <h4 id="customizations_to_the_automation_code">Customizations to the automation code</h4>
-<p>As mentioned in a few places in this guide, there are parts of the automation code that can be customized if you'd prefer it to work a little differently. As long as the tag that gets sent between ghosts to control the conversation remains the same, other changes should be fine to make without breaking compatibility with other ghosts.</p>
+<p>As mentioned in a few places in this guide, there are parts of the automation code that can be customized if you'd prefer it to work a little differently. As long as it still works as expected with the standard by sending out correctly formatted tags and parsing tags as expected, it shouldn't hurt anything.</p>
 
 <p>I marked out places in the code where I think changes may be most desired. All of these are marked with a comment starting with <code>CUSTOMIZE:</code> to make it more visible. The following places are indicated:</p>
 
 <ul>
-	<li><p>Where you can handle sakura names that are not acceptable to use in function names.</p></li>
+	<li><p>Where you can handle Sakura names that are not acceptable to use in function names.</p></li>
 	<li><p>Any place that the function name formatting is specified (Satori users in particular may want to change it).</p></li>
 	<li><p>Where to change the length of the pause time before the dialogue is sent to the other ghost.</p></li>
 	<li><p>For Kawari, where the name of the variables that hold the references can be changed.</p></li>
@@ -3567,11 +3573,17 @@ BetaCommuChain
 
 
 <h4 id="versioning">Versioning</h4>
-<p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So the theoretical v1.0.0 (YAYA-03) and v1.0.0 (AOSORA-05) would have the same capabilities (bugs notwithstanding), but the Aosora version has received 2 additional patches than the YAYA version.</p>
+<p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So the theoretical v1.0.0 (YAYA-03) and v1.0.0 (AOSORA-05) would have the same capabilities (bugs notwithstanding), but the Aosora version would have received 2 additional patches than the YAYA version.</p>
 
 
 <h4 id="other_shiori_implementations">Other SHIORI implementations</h4>
-<p>The automation is not limited to just the SHIORI that I've set it up for! Other SHIORI can implement it if they have the necessary functions.</p>
+<p>Communication and the automation are not limited to just the SHIORI that I've shown here! Other SHIORI can implement these things if they have the necessary functions.</p>
+
+<p>To be able to have back-and-forth conversations, your SHIORI of choice needs to support certain communication features.</p>
+
+<p>Your SHIORI of choice <em>must</em> be able to send communication to another ghost. This is an absolute necessity; if you cannot do this, you cannot communicate at all. All of the commonly-used SHIORI support this, but more obscure SHIORI may not.</p>
+
+<p>Ideally, your SHIORI of choice should also support sending additional references. If it cannot do this, then as with Misaka, you will not have the ability to send references. You should be able to receive them from other ghosts, but won't be able to send any of your own.</p>
 
 <p>To be able to automate the communication, your SHIORI of choice needs to have:</p>
 
@@ -3584,16 +3596,9 @@ BetaCommuChain
 	<li><p>Ideally, the ability to create loops.</p></li>
 </ul>
 
-<p>Furthermore, your SHIORI of choice needs to support certain communication features.</p>
 
-<p>Your SHIORI of choice <em>must</em> be able to send communication to another ghost. This is an absolute necessity; if you cannot do this, you cannot communicate at all. All of the commonly-used SHIORI support this, but more obscure SHIORI may not.</p>
-
-<p>Ideally, your SHIORI of choice should also support sending additional references. If it cannot do this, then like with Misaka, you will not have the ability to send references. You should be able to receive them from other ghosts, but won't be able to send any of your own.</p>
-
-
-<h3 id="technical_details_of_the_specification">Technical details of the specification</h3>
-<!-- TODO maybe rename it elsewhere in the document from standard to specification -->
-<p>It's worth mentioning again that this is not an official specification, it's just something that I made and which you can choose to implement in your ghost.</p>
+<h3 id="technical_details_of_the_specification">Specification details</h3>
+<p>It's worth mentioning again that this is not an official standard, it's just something that I made and which you can choose to implement in your ghost.</p>
 
 <h4 id="anatomy_of_the_tags">Anatomy of the tags</h4>
 <p>When starting a conversation, you write a tag like this: <code>:commuconvo>ConversationName</code></p>
@@ -3606,22 +3611,22 @@ BetaCommuChain
 
 <p>The [0x01] is of course the actual character 0x01. This is used to indicate the end of the tag. Any further text after this point should be ignored by the automation code.</p>
 
-<p>The # is an integer representing the <strong>shared index</strong>. I talked before about how each ghost has its own index for the dialogue which counts up from 0. <em>This index is not the same as those indexes.</em> Those <strong>local indexes</strong> are derived from this shared index with a bit of math.</p>
+<p>The # is an integer representing the <strong>shared index</strong>. I talked before about how each ghost has its own index for its dialogue which counts up from 0. <em>This index is not the same as those indexes.</em> Those <strong>local indexes</strong> are derived from this shared index with a bit of math.</p>
 
-<p>Unlike the local indexes, the shared index increments by 1 each time either ghost responds. It starts at 0 with the ghost that initiates the conversation, and when the other ghost responds it makes the index 1. When the first ghost replies, the index becomes 2, and so on. The shared index is a count of the responses of <em>both</em> ghosts in the conversation, unlike the local indexes which only count <em>that ghost's</em> responses.</p>
+<p>Unlike the local indexes, the shared index increments by 1 each time either ghost responds. It starts at 0 with the ghost that initiates the conversation, and when the other ghost responds the index becomes 1. When the first ghost replies, the index becomes 2, and so on. The shared index is a count of the responses of <em>both</em> ghosts in the conversation, unlike the local indexes which only count <em>that ghost's</em> responses.</p>
 
 <p>The local indexes were created to make it simpler for devs to write the numbers, without having to worry about whether they are on even numbers or odd numbers. They simply start from 0 and count up by 1 each time, no matter the circumstance.</p>
 
-<p>It's important to note that devs are not required to write the index number when initiating a conversation. <strong>If no index is given, the index must be assumed to be 0, and the automation code should add an index and start it at 1.</strong> Users can write the index for the initial dialogue if they prefer, but it should not be necessary.</p>
+<p>It's important to note that devs are not required to write the index number when initiating a conversation. <strong>If no index is received, the index of the received dialogue must be assumed to be 0, and the automation code should add an index and start it at 1 for its response.</strong> Users can write the index for the initial dialogue if they prefer, but it should not be necessary.</p>
 
 <p>Similarly, the character 0x01 is <strong>not strictly required</strong>. It is good to include it if possible, but it is only a necessity if there is other data after the tag which should be ignored.</p>
 
-<p>Because <code>&gt;</code> and <code>:</code> are forbidden in conversation names, these can be assumed as delimiters that indicate where the conversation name begins, and where it ends and the index number is listed afterwards (if applicable).</p>
+<p>Because <code>&gt;</code> and <code>:</code> are forbidden in conversation names, these can be assumed to be delimiters that indicate where the conversation name begins, and where it ends and the index number is listed afterwards (if applicable).</p>
 
-<p>To avoid confounding factors, text before <code>:commuconvo></code> should be discarded, then text after 0x01 should be discarded, and finally what remains can be processed. Because there may be multiple of the special tags in a string (such as when branching), it's important to write this carefully to avoid processing the wrong string. Refer to the existing automation code for examples.</p>
+<p>To avoid confounding factors, text before <code>:commuconvo></code> should be discarded, then text after 0x01 should be discarded, and finally what remains can be processed. Because there may be multiple of these conversation tags in a string (such as when branching), it's important to write this carefully to avoid processing the wrong string. Refer to the existing automation code for examples.</p>
 
 
-<h4 id="using_the_specification_without_automation">Using the specification without automation</h4>
+<h4 id="responding_without_automation">Responding without automation</h4>
 <p>This is mostly for Misaka, and other SHIORI like it, which are able to send and receive communication but do not have the necessary functions to automate the process.</p>
 
 <p>It is still possible to respond manually to any communications received from a ghost using the automation code. I tried to keep the syntax easy to understand to make this simple, but when sending a communication back, you must keep in mind that it has to be formatted in a certain way.</p>
@@ -3629,16 +3634,13 @@ BetaCommuChain
 <p>Alpha, in Misaka:</p>
 <code><pre>
 $OnTest;
-{$to=Beta}
-The weather's been pretty nice lately, hasn't it?\w8\w8\w8\w8\e:commuconvo>NiceWeather
+{$to=Beta}{$InCommunicateConvo}The weather's been pretty nice lately, hasn't it?\w8\w8\e:commuconvo>NiceWeather
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>NiceWeather:1")})};
-{$to=Beta}
-Yeah, not too hot and not too cool.\w8\w8\w8\w8\e:commuconvo>NiceWeather:2
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>NiceWeather:1")})};
+{$to=Beta}{$InCommunicateConvo}Yeah, not too hot and not too cool.\w8\w8\e:commuconvo>NiceWeather:2
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>NiceWeather:3")})};
-{$to=Beta}
-The forecast said it should stay nice for a few more days!\w8\w8\w8\w8\e:commuconvo>NiceWeather:4
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>NiceWeather:3")})};
+{$to=Beta}{$InCommunicateConvo}The forecast said it should stay nice for a few more days!\w8\w8\e:commuconvo>NiceWeather:4
 </pre></code>
 
 <p>Beta, in any SHIORI with automation code:</p>
@@ -3728,37 +3730,41 @@ commu.Alpha.NiceWeather.2 : "I'll try to make some time soon!"
 
 <p>If your SHIORI of choice supports sending additional references, then you may need to send references back and forth manually if the conversation requires them. Keep in mind the reference misalignment if you do this. If you're working with another developer, it's probably a good idea to talk with them and make sure you're both on the same page about what references you need, and if it's necessary for them to persist through the conversation.</p>
 
-<p>And finally, keep in mind that if you have conversation branches, you will end up with two tags in a dialogue to check for! With some careful planning, you can put in checks for the branch dialogue first, and only go to the normal non-branch dialogue if the branch was not taken.</p>
+<p>Next, keep in mind that if you have conversation branches, you will end up with two tags in a dialogue to check for! With some careful planning, you can put in checks for the branch dialogue first, and only go to the normal non-branch dialogue if the branch was not taken.</p>
 
 <p>Alpha, in Misaka:</p>
 <code><pre>
 $OnTest;
-{$to=Beta}
-Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
+{$to=Beta}{$InCommunicateConvo}Fortune time! Pick a color and I'll tell your fortune.\w8\w8\e:commuconvo>FortuneTelling
 
 //In Misaka, the order in which you write functions determines the if-else structure. They are checked from top to bottom, so the dialogue where the branch is not taken must come at the bottom.
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingBlue:0")})};
-{$to=Beta}
-Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8\e:commuconvo>FortuneTellingBlue:1
+//Also, because the other ghost responded last and this ghost has nothing further to say, we have to manually stop the interaction.
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingBlue:2")})};
+{$to=}
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingRed:2")})};
+{$to=}
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingGreen:2")})};
+{$to=}
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingYellow:2")})};
+{$to=}
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingRed:0")})};
-{$to=Beta}
-Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8\e:commuconvo>FortuneTellingRed:1
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingBlue")})};
+{$to=Beta}{$InCommunicateConvo}Ooh blue, intelligent and bold. Let's see, this says... you're going to move abroad and find true love!\w8\w8\e:commuconvo>FortuneTellingBlue:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingGreen:0")})};
-{$to=Beta}
-Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8\e:commuconvo>FortuneTellingGreen:1
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingRed")})};
+{$to=Beta}{$InCommunicateConvo}Good choice! Vivid and punchy, which means... you're going to lose your chance at promotion and will never succeed in your current position.\w8\w8\e:commuconvo>FortuneTellingRed:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTellingYellow:0")})};
-{$to=Beta}
-A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8\e:commuconvo>FortuneTellingYellow:1
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingGreen")})};
+{$to=Beta}{$InCommunicateConvo}Your gut has good instincts! Green is packed full of nutrients and flavor, it's great to include lots of green things in your diet. Also, it's good for fortunes too, and today your fortune is... you're going to go on an ocean cruise and discover a startling truth about yourself.\w8\w8\e:commuconvo>FortuneTellingGreen:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTelling:1")})};
-{$to=Beta}
-But I got a better fortune teller this time, I swear!\w8\w8\e:commuconvo>FortuneTelling:2
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTellingYellow")})};
+{$to=Beta}{$InCommunicateConvo}A good choice nonetheless, associated with good fortune and happiness! And today you'll be happy to learn that your fortune is... you're going to face your greatest fear head on, and after a great struggle, you'll come out victorious.\w8\w8\e:commuconvo>FortuneTellingYellow:1
 
-$OnCommunicate; {$if ({$sender}==Beta && {$inlastsentence(":commuconvo>FortuneTelling:3")})};
-Aw...
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTelling:1")})};
+{$to=Beta}{$InCommunicateConvo}But I got a better fortune teller this time, I swear!\w8\w8\e:commuconvo>FortuneTelling:2
+
+$_OnGhostCommunicateReceive; {$if (({$sender}==Beta) && {$inlastsentence(":commuconvo>FortuneTelling:3")})};
+{$InCommunicateConvo}Aw...
 </pre></code>
 
 <p>Beta, in any SHIORI with automation code:</p>
@@ -3776,10 +3782,10 @@ Aw...
 Commu.Alpha.FortuneTelling : array
 {
 	random : {
-		"\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-		"\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-		"\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-		"\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+		"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+		"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+		"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+		"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 		"\cNo thanks, your fortunes are always weird."
 	}
 	"No way. Not happening."
@@ -3811,10 +3817,10 @@ Commu.Alpha.FortuneTellingYellow : array
 <code><pre>
 Commu.Alpha.FortuneTelling.0
 {
-	"\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-	"\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-	"\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-	"\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+	"\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+	"\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+	"\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+	"\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 	"\cNo thanks, your fortunes are always weird."
 }
 
@@ -3849,22 +3855,22 @@ Commu.Alpha.FortuneTellingYellow.0
 <code><pre>
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
+	\cHm... how about blue?\e:commuconvo>FortuneTellingBlue
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
+	\cLet's go with red.\e:commuconvo>FortuneTellingRed
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
+	\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen
 }
 
 talk Commu@Alpha@FortuneTelling@0
 {
-	\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
+	\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow
 }
 
 talk Commu@Alpha@FortuneTelling@0
@@ -3901,10 +3907,10 @@ talk Commu@Alpha@FortuneTellingYellow@0
 
 <div class="tabcontent Kawari">
 <code><pre>
-commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue"
-commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed"
-commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen"
-commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow"
+commu.Alpha.FortuneTelling.0 : "\cHm... how about blue?\e:commuconvo>FortuneTellingBlue"
+commu.Alpha.FortuneTelling.0 : "\cLet's go with red.\e:commuconvo>FortuneTellingRed"
+commu.Alpha.FortuneTelling.0 : "\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen"
+commu.Alpha.FortuneTelling.0 : "\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow"
 
 commu.Alpha.FortuneTelling.0 : "\cNo thanks, your fortunes are always weird."
 commu.Alpha.FortuneTelling.1 : "No way. Not happening."
@@ -3919,16 +3925,16 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 <div class="tabcontent Satori">
 <code><pre>
 ＊Commu.Alpha.FortuneTelling.0
-：\cHm... how about blue?\w8\w8\e:commuconvo>FortuneTellingBlue
+：\cHm... how about blue?\e:commuconvo>FortuneTellingBlue
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cLet's go with red.\w8\w8\e:commuconvo>FortuneTellingRed
+：\cLet's go with red.\e:commuconvo>FortuneTellingRed
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cMmm... my gut is saying green.\w8\w8\e:commuconvo>FortuneTellingGreen
+：\cMmm... my gut is saying green.\e:commuconvo>FortuneTellingGreen
 
 ＊Commu.Alpha.FortuneTelling.0
-：\cYellow? I feel like I don't pick yellow much.\w8\w8\e:commuconvo>FortuneTellingYellow
+：\cYellow? I feel like I don't pick yellow much.\e:commuconvo>FortuneTellingYellow
 
 ＊Commu.Alpha.FortuneTelling.0
 ：\cNo thanks, your fortunes are always weird.
@@ -3951,7 +3957,11 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 </div>
 </div>
 
-<p>While I can't provide automation code for Misaka, I will at least provide a setup that works with the standard, and includes the other improvements to communication talked about in this guide.</p>
+<p>As you can see in the example above, some dummy responses had to be added to avoid repeatedly sending the same dialogue over and over at the end. This happens when this ghost receives a communication from the other ghost, but has nothing more to say, and the if structure falls back on the less precise check for just the conversation tag without an index.</p>
+
+<p>Another option, if you'd prefer not to do that, is to have the other ghost you're communicating with write a <code>:0</code> after the conversation tag that starts a conversation or a branch. By writing a tag like this: <code>:commuconvo>SomeConversation:0</code> that gives you a clear indicator of which dialogue is definitely the first one, while not having any other adverse effects. (The index of the first dialogue in a conversation is always 0 anyway, it's just usually omitted to make it easier.)</p>
+
+<p>While I can't provide automation code for Misaka, I will at least provide a setup that works with the standard, and includes the other improvements to communication talked about in this guide, as well as some shorthand to make things easier.</p>
 
 <ul>
 	<li><p><a href="TODO">Misaka communication code</a></p></li>

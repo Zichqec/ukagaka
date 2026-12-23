@@ -23,6 +23,12 @@ h2
 	font-size: 22px;
 }
 
+/* This makes it the same size as h4 but otherwise it's smaller than the text??? */
+h5
+{
+	font-size: 1em
+}
+
 p
 {
 	font-size: 15px;
