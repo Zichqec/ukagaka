@@ -2,11 +2,23 @@ var item_tags = [
 	["2020","2021","2022","2023","2024","2025","2026"],
 	["For event","Etc. Jam"],
 	["For devs","For users"],
-	["YAYA","AYA","Surfaces.txt","Other"],
+	["YAYA","AYA","Aosora","Kawari","Satori","Misaka","Surfaces.txt","Other"],
 	//It would be interesting to tag by word count or something
 ]
 
 var item_details = [
+	{
+		name: "Back-and-forth communication",
+		release: "2026-12-22",
+		latest: null,
+		forevent: null, //??? Advent calendar???
+		guidefor: "Devs",
+		language: "YAYA / Aosora / Kawari / Satori / Misaka",
+		collaborators: null,
+		externallink: null,
+		blurb: "All about back-and-forth communication conversations in ghosts. How it works, some tricks you can do with it, and how to automate it with some free code I wrote.",
+		tags: ["2026","For devs","YAYA","Aosora","Kawari","Satori","Misaka"]
+	},
 	{
 		name: "Convert from AYA to YAYA",
 		release: "2022-08-03",

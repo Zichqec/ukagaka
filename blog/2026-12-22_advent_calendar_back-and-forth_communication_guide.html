@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zi's Ukagaka Space</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+	<link rel="alternate" type="application/rss+xml" title="Zi's Ukagaka Space RSS Feed" href="https://ukagaka.zichqec.com/rss.xml">
+	
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Zi's Ukagaka Space">
+    <meta property="og:description" content="Zi's hub for ukagaka">
+    <meta property="og:url" content="https://ukagaka.zichqec.com/">
+    <meta property="og:image" content="https://ukagaka.zichqec.com/banner.png">
+</head>
+
+<body>
+<nav><div id="navbar" class="navbar"></div></nav>
+
+<div id="blognavtop"></div>
+
+<article id="postcontent">
+<p>This article is for the 22nd day of the <a href="https://adventar.org/calendars/12821">伺か・伺的 [第1会場] Advent Calendar 2026</a>. Yesterday's article was written by 晶晶さん. Today's article will be about ghost communication, specifically back-and-forth conversations.</p>
+
+<p>For this year's advent calendar, I finished a communication project I started around 6 months ago, which has culminated in the following new guide and free code being published: <a href="../guide/back-and-forth_communication.html">Back-and-forth communication</a>.</p>
+
+<h2 id="what_is_this">What is this?</h2>
+<p>Within the English ukagaka development community, there has been an interest for a while in making ghosts talk directly to each other, with direct, pre-written conversations. The same type of banter you might expect between two characters that are part of the same ghost. However, these types of interactions are very rarely created, for a few reasons.</p>
+
+<p>One of those reasons is that the code required to create these back-and-forth conversations is very tedious. It's not a complicated concept, the logic to make conversations is actually very simple! But it's a lot of repetitive copy and pasting, and testing everything to make sure it actually works properly.</p>
+
+<p>Another reason is that when ghosts have a conversation back and forth, each ghost clears its balloon when it speaks, since it is a new event. This makes it hard to read and understand the conversation unless you're watching the whole time, and can read quickly enough.</p>
+
+<img src="../blog/2026-12-22_advent_calendar_back-and-forth_communication_guide/dialogue_disappears_from_balloon.gif" alt="A conversation in which each new dialogue makes the text in the balloon clear away, making it difficult to read.">
+
+<p>I'm pleased to say that today I have released a new solution for these problems. The easiest one to demonstrate is how the conversation builds up in each ghost's balloon just like they were part of the same ghost:</p>
+
+<img src="../blog/2026-12-22_advent_calendar_back-and-forth_communication_guide/dialogue_stays_in_balloon.gif" alt="A conversation in which each new dialogue is added to the existing text in the balloon, leaving a backlog which can be read to easily understand the conversation.">
+
+<p>As well as this, the syntax is much lighter and easy to write. It's available in 4 SHIORI (YAYA, Aosora, Kawari, and Satori), with the possibility to expand to more.</p>
+
+<p>For the full explanation of how all of this works and the code to make it happen, please see the <a href="../guide/back-and-forth_communication.html">guide I wrote that goes into depth on everything</a>. (There are a few parts left unfinished since I ran out of time, I will add demonstration gifs soon...)</p>
+
+
+<h2 id="what_led_to_this">What led to this?</h2>
+<p>I haven't actually written any ghosts that have these sorts of conversations in a long time. So why have I made this now?</p>
+
+<p>It's something that's bothered me for a long time. Communication feels like it should be simple. It's just sending dialogue back and forth, with little markers on the text to indicate which conversation you're in at any given time. Why, then, does it feel so tedious to write every time I try?</p>
+
+<p>I wanted a simpler solution. I wanted to be able to write it like YAYA's chains, where you can write several dialogues in a row and don't have to think about any complicated setup.</p>
+
+<p>Of course, these days, the English community has branched out a lot, and we often see ghosts being made in YAYA, Aosora, and Kawari, with the occasional other SHIORI appearing too. Therefore, it wouldn't be enough to provide code just for YAYA. I wanted to make it cross-SHIORI.</p>
+
+<p>I only know a little bit about Kawari and Satori, but for some reason when I started this project around 6 months ago, I was filled with a bold recklessness and decided to try to support them anyway. Somehow, I've managed to make it work (with the help of others along the way), although I suspect there are places where the code could be improved.</p>
+
+<p>Misaka is also supported to a certain extent. Misaka isn't able to fully automate the process like other SHIORI, but it is able to work with ghosts that use this system, and make use of some of the benefits.</p>
+
+<p>I hope that these kinds of conversations can now be considered a solved problem, although of course the issues of planning and coordination between multiple developers can't be solved with code!</p>
+
+
+<h2 id="special_thanks">Special thanks</h2>
+<p>This project wouldn't have been possible without the help of several people along the way. My thanks goes out to:</p>
+<ul>
+	<li><p>ななっちさん - Who added communication features to Aosora, which allowed me to support Aosora too.</p></li>
+	<li><p>あーるでぃーさん - Who explained a lot about Satori to me, and helped me when I ran into trouble.</p></li>
+	<li><p>Okuajub - Who provided guidance for Kawari, and gave me advice on parts I didn't understand.</p></li>
+	<li><p>Galla - My support who checked on my progress and kept me company.</p></li>
+	<!-- <li><p>幡谷 尚史 (Naofumi Hataya) & 尾形 雅史 (Ogata Masafumi) - Composers of the Sonic CD OST, without which I don't think I could have focused for long enough to get this project done in the end.</p></li> -- I don't know how to handle honorifics in such a situation... -->
+</ul>
+
+<p>Tomorrow's article will be a summary of the activities in the Ukagaka Dream Team throughout 2026. Please look forward to it!</p>
+
+</article>
+
+<div id="blognavbottom"></div>
+
+<footer><div id="footer" class="footer"></div></footer>
+
+<script src="../scripts/misc.js"></script>
+
+<script src="../scripts/navbar.js"></script>
+<script src="../scripts/footer.js"></script>
+<script>var item_details = null;</script>
+<script src="../scripts/blog_details.js"></script>
+<script src="../scripts/blog_page_maker.js"></script>
+<script src="../scripts/link_fix.js"></script>
+
+</body>
+</html>

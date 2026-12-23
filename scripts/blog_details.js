@@ -28,6 +28,15 @@ var item_details = [
 		// tags: [],
 	// },
 	{
+		name: "Back-and-forth communication guide (Advent Calendar)",
+		release: "2026-12-22",
+		dupeindex: "00",
+		latest: null,
+		page: "2026-12-22_advent_calendar_back-and-forth_communication_guide.html",
+		blurb: "The guide <a href='../guide/back-and-forth_communication.html'>Back-and-forth communication</a> has been published, a multi-SHIORI explanation of how communication conversations work, some tricks you can do, and some code you can use to improve the experience for the user and make it much easier to write as a dev.",
+		tags: ["2026","December","Guide","New release","Advent calendar"],
+	},
+	{
 		name: "Let's play Telephone! retrospective",
 		release: "2026-11-26",
 		dupeindex: "00",
