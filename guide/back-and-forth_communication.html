@@ -36,8 +36,52 @@
 
 <p>(WIP NOTICE: I intended for this guide to have demonstration gifs, but they're not available yet. I'll try to get them added in early January!)</p>
 
+<h2 id="index">Index</h2>
+<ol>
+	<li><p><a href="#initial_considerations">Initial considerations</a></p></li>
+	<li><p><a href="#basic_back_and_forth">Basic back-and-forth</a></p></li>
+	<li><p><a href="#three_or_more_ghosts">Three or more ghosts</a></p></li>
+	<li><p><a href="#passing_references">Passing references</a></p>
+		<ul>
+			<li><p><a href="#using_references_in_order">Using references in order</a></p></li>
+		</ul>
+	</li>
+	<li><p><a href="#keeping_text_in_the_balloon">Keeping text in the balloon</a></p></li>
+	<li><p><a href="#automating_conversations">Automating conversations</a></p>
+		<ul>
+			<li><p><a href="#basic_usage_of_the_automation">Basic usage of the automation</a></p></li>
+			<li><p><a href="#additional_capabilities">Additional capabilities</a></p>
+				<ul>
+					<li><p><a href="#automatic_pauses">Automatic pauses</a></p></li>
+					<li><p><a href="#sending_references_through_the_automation">Sending references through the automation</a></p>
+						<ul>
+							<li><p><a href="#special_considerations_for_yaya">Special considerations for YAYA</a></p></li>
+						</ul>
+					</li>
+					<li><p><a href="#branching_with_the_automation">Branching with the automation</a></p></li>
+					<li><p><a href="#chains_for_yaya">Chains (for YAYA)</a></p></li>
+				</ul>
+			</li>
+			<li><p><a href="#implementing_the_automation">Implementing the automation</a></p>
+				<ul>
+					<li><p><a href="#customizations_to_the_automation_code">Customizations to the automation code</a></p></li>
+					<li><p><a href="#versioning">Versioning</a></p></li>
+					<li><p><a href="#other_shiori_implementations">Other SHIORI implementations</a></p></li>
+				</ul>
+			</li>
+			<li><p><a href="#specification_details">Specification details</a></p>
+				<ul>
+					<li><p><a href="#anatomy_of_the_conversation_tags">Anatomy of the conversation tags</a></p></li>
+					<li><p><a href="#responding_without_automation">Responding without automation</a></p></li>
+				</ul>
+			</li>
+		</ul>
+	</li>
+	<li><p><a href="#final_thoughts">Final thoughts</a></p></li>
+</ol>
 
-<h2 id="basic_considerations">Basic considerations</h2>
+
+<h2 id="initial_considerations">Initial considerations</h2>
 <p>There are a few things you should consider to decide if this style of communication is right for your project. Back-and-forth conversation with OnCommunicate is part of what I like to call "active communication", which means that each interaction is <em>usually</em> hand crafted and <em>usually</em> requires the coordination of two or more developers.</p>
 
 <p>The upsides of this style of communication are obvious: each conversation you add is unique and interesting content, just like normal dialogue. Interactions are very specific and intentional, and ghosts that know each other can have detailed conversations that showcase their relationship, rather than having general responses that could apply to any ghost.</p>
@@ -1618,7 +1662,7 @@ $_OnGhostCommunicateReceive; {$if (({$sender}==Alpha) && {$inlastsentence("NiceW
 <p>A note for ghosts with multiple characters: because <code>\c</code> is a per-character tag, if your ghost has multiple characters, you will need to make sure you apply <code>\c</code> to each of them to ensure their balloons clear appropriately. You can also use <code>\b[-1]</code> if you want to entirely hide a balloon. Depending on your ghost, it may make sense to create a function to use as a shortcut for this.</p>
 
 
-<h2 id="automating_basic_conversations">Automating basic conversations</h2>
+<h2 id="automating_conversations">Automating conversations</h2>
 <p>Okay, so all the code above is fairly straightforward... but it's pretty tedious, right? It's bulky and there's a lot of copy and pasting, which is easy to mess up. Is there a way we can automate this and make it efficient?</p>
 
 <p>Yes, we can! I've created a sort of pseudo-standard and some free code you can use for this purpose. It can't be fully automated across all SHIORI, but I think most can do it, and those that can't should still be able to work with the standard. Here's what it looks like to write conversations with the automation.</p>
@@ -3644,10 +3688,10 @@ BetaCommuChain
 <h3 id="implementing_the_automation">Implementing the automation</h3>
 <p>You can obtain the automation code here:</p>
 <ul>
-	<li><p><a href="TODO">YAYA version</a></p></li>
-	<li><p><a href="TODO">Aosora version</a></p></li>
-	<li><p><a href="TODO">Kawari version</a></p></li>
-	<li><p><a href="TODO">Satori version</a></p></li>
+	<li><p><a href="../function/yaya/CommuConvo.dic">YAYA version</a></p></li>
+	<li><p><a href="../function/aosora/CommuConvo.as">Aosora version</a></p></li>
+	<li><p><a href="../function/kawari/CommuConvo.kis">Kawari version</a></p></li>
+	<li><p><a href="../function/satori/CommuConvo.txt">Satori version</a></p></li>
 </ul>
 
 <p>The automation code can be added into OnCommunicate, and can be used alongside other communication code that you already have. This automation only takes over if the <code>:commuconvo></code> tag is found in a script.</p>
@@ -3669,7 +3713,7 @@ BetaCommuChain
 
 
 <h4 id="versioning">Versioning</h4>
-<p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So the theoretical v1.0.0 (YAYA-03) and v1.0.0 (AOSORA-05) would have the same capabilities (bugs notwithstanding), but the Aosora version would have received 2 additional patches than the YAYA version.</p>
+<p>I'm unsure exactly to what extent this code may get updates, but I decided to put a version number on it in case any major changes are made. Each version of the code will share the same version numbering scheme, with a modifier on the end for any specific updates to that SHIORI version. So the theoretical v1.0.0 (YAYA-03) and v1.0.0 (Aosora-05) would have the same capabilities (bugs notwithstanding), but the Aosora version would have received 2 additional patches than the YAYA version.</p>
 
 
 <h4 id="other_shiori_implementations">Other SHIORI implementations</h4>
@@ -3693,10 +3737,10 @@ BetaCommuChain
 </ul>
 
 
-<h3 id="technical_details_of_the_specification">Specification details</h3>
+<h3 id="specification_details">Specification details</h3>
 <p>It's worth mentioning again that this is not an official standard, it's just something that I made and which you can choose to implement in your ghost.</p>
 
-<h4 id="anatomy_of_the_tags">Anatomy of the tags</h4>
+<h4 id="anatomy_of_the_conversation_tags">Anatomy of the conversation tags</h4>
 <p>When starting a conversation, you write a tag like this: <code>:commuconvo>ConversationName</code></p>
 
 <p>For most users, this is all they need to worry about. However, for certain SHIORI which cannot implement the automation (such as Misaka) or for others who are interested in creating automation code for other SHIORI, there is a little more to know about it.</p>
@@ -4060,11 +4104,12 @@ commu.Alpha.FortuneTellingYellow.0 : "S-s-snakes!? No way, I'm not facing any sn
 <p>While I can't provide automation code for Misaka, I will at least provide a setup that works with the standard, and includes the other improvements to communication talked about in this guide, as well as some shorthand to make things easier.</p>
 
 <ul>
-	<li><p><a href="TODO">Misaka communication code</a></p></li>
+	<!-- <li><p><a href="TODO">Misaka communication code</a></p></li> -->
+	<li><p>(I didn't quite have time to polish this for Advent Calendar, I will add a link to the code here soon!)</p></li>
 </ul>
 
 
-<h2 id="and_finally">And finally...</h2>
+<h2 id="final_thoughts">Final thoughts</h2>
 <p>Let me know if you run into any bugs or other weirdness! Especially let me know if any of the example code used in this guide is incorrect. I've done my best to test it all, but with 5 SHIORI to wrangle, it's possible something has slipped through the cracks.</p>
 
 <p>Although I basically never write this style of communication right now, there was a time when I wanted to write a lot of it, and was mainly stopped by how incredibly tedious I found it. This is evidenced by <a href="../tool/commuhelper.html">the fact I made a whole tool to help automate it</a>. I thought a lot about trying to update and expand that tool as the years went on, but because it's for YAYA only and extremely rigid, I decided it would be better to try and imagine something completely new that would make life easy, and would work for cross-SHIORI communication.</p>
