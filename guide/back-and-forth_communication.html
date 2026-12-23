@@ -1198,10 +1198,10 @@ talk OnCommunicate if(Shiori.Reference[0] == "Alpha" && Shiori.Reference[1].Cont
 {
 	%{
 		Shiori.ResponseReference.Add("Alpha");
-		local pick = food();
-		Shiori.ResponseReference.Add(pick);
+		local tempfood = food();
+		Shiori.ResponseReference.Add(tempfood);
 	}
-	Sure! I'm in the mood for {pick}, how about you?\w8\w8\e GetFoodLater:2
+	Sure! I'm in the mood for {tempfood}, how about you?\w8\w8\e GetFoodLater:2
 }
 
 function food
@@ -1237,10 +1237,10 @@ food : tacos, hamburgers, pizza
 <code><pre>
 ＊Alpha「　GetFoodLater:1
 ＄Value0【タブ】Alpha
-＄lfood【タブ】（food）
-＄Value1【タブ】（lfood）
-：Sure! I'm in the mood for （lfood）, how about you?\w8\w8\e GetFoodLater:2
-＄lfood【タブ】
+＄tempfood【タブ】（food）
+＄Value1【タブ】（tempfood）
+：Sure! I'm in the mood for （tempfood）, how about you?\w8\w8\e GetFoodLater:2
+＄tempfood【タブ】
 
 ＠food
 tacos
@@ -2352,10 +2352,10 @@ food
 talk Commu@Alpha@GetFoodLater@0
 {
 	%{
-		local pick = food();
-		Shiori.ResponseReference.Add(pick);
+		local tempfood = food();
+		Shiori.ResponseReference.Add(tempfood);
 	}
-	\cSure! I'm in the mood for {pick}, how about you?
+	\cSure! I'm in the mood for {tempfood}, how about you?
 }
 
 function food
@@ -2385,10 +2385,10 @@ food : tacos, hamburgers, pizza
 <div class="tabcontent Satori">
 <code><pre>
 ＊Commu.Alpha.GetFoodLater.0
-＄lfood【タブ】（food）
-＄Value1【タブ】（lfood）
-：\cSure! I'm in the mood for （lfood）, how about you?
-＄lfood【タブ】
+＄tempfood【タブ】（food）
+＄Value1【タブ】（tempfood）
+：\cSure! I'm in the mood for （tempfood）, how about you?
+＄tempfood【タブ】
 
 ＠food
 tacos
@@ -2503,12 +2503,12 @@ talk OnTest
 	%{
 		Shiori.ResponseReference.Add("Beta");
 		
-		local lpatterned = patterned();
-		local lsibling = sibling();
-		Shiori.ResponseReference.Add(lpatterned);
-		Shiori.ResponseReference.Add(lsibling);
+		local temppatterned = patterned();
+		local tempsibling = sibling();
+		Shiori.ResponseReference.Add(temppatterned);
+		Shiori.ResponseReference.Add(tempsibling);
 	}
-	Hey, remember how I said I wanted to get {lpatterned} wrapping paper for that gift I'm giving my {lsibling}?\e:commuconvo>WrappingPaper
+	Hey, remember how I said I wanted to get {temppatterned} wrapping paper for that gift I'm giving my {tempsibling}?\e:commuconvo>WrappingPaper
 }
 
 function patterned
@@ -2574,13 +2574,13 @@ commu.Beta.WrappingPaper.2 : "My "${CC.arg2}" will have to make do with glittery
 <code><pre>
 ＊OnTest
 ＄Value0【タブ】Beta
-＄lpatterned【タブ】（patterned）
-＄Value1【タブ】（lpatterned）
-＄lsibling【タブ】（sibling）
-＄Value2【タブ】（lsibling）
-：Hey, remember how I said I wanted to get （lpatterned） wrapping paper for that gift I'm giving my （lsibling）?\e:commuconvo>WrappingPaper
-＄lpatterned【タブ】
-＄lsibling【タブ】
+＄temppatterned【タブ】（patterned）
+＄Value1【タブ】（temppatterned）
+＄tempsibling【タブ】（sibling）
+＄Value2【タブ】（tempsibling）
+：Hey, remember how I said I wanted to get （temppatterned） wrapping paper for that gift I'm giving my （tempsibling）?\e:commuconvo>WrappingPaper
+＄temppatterned【タブ】
+＄tempsibling【タブ】
 
 ＠patterned
 stripey
@@ -3042,10 +3042,10 @@ talk OnTest
 {
 	%{
 		Shiori.ResponseReference.Add("Beta");
-		local lfood = food();
-		Shiori.ResponseReference.Add(lfood);
+		local tempfood = food();
+		Shiori.ResponseReference.Add(tempfood);
 	}
-	Hey, wanna go get something to eat after this? I'm in the mood for {lfood}.\e:commuconvo>FoodOrBookClub
+	Hey, wanna go get something to eat after this? I'm in the mood for {tempfood}.\e:commuconvo>FoodOrBookClub
 }
 
 function food
@@ -3097,10 +3097,10 @@ commu.Beta.FoodOrBookClubBranch.0 : "Oh oops, I forgot about your book club! ...
 <div class="tabcontent Satori">
 <code><pre>
 ＄Value0【タブ】Beta
-＄lfood【タブ】（food）
-＄Value1【タブ】（lfood）
-：Hey, wanna go get something to eat after this? I'm in the mood for （lfood）.\e:commuconvo>FoodOrBookClub
-＄lfood【タブ】
+＄tempfood【タブ】（food）
+＄Value1【タブ】（tempfood）
+：Hey, wanna go get something to eat after this? I'm in the mood for （tempfood）.\e:commuconvo>FoodOrBookClub
+＄tempfood【タブ】
 
 ＠food
 pizza
