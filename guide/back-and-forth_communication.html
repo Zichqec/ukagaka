@@ -2117,6 +2117,100 @@ commu.Alpha.CoffeeOpinions.4 : "... You cannot be serious."
 <h3 id="additional_capabilities">Additional capabilities</h3>
 <p>Making the syntax simple isn't the only trick the automation code has up its sleeve! There are a few other things we can do with it as well for better quality of life, and to avoid losing functionality that you'd get from writing communication by hand as much as possible.</p>
 
+<h4 id="automatic_pauses">Automatic pauses</h4>
+<p>As mentioned previously, I was writing <code>\w8\w8</code> at the end of each dialogue to give the user a moment to finish reading before the next ghost starts speaking. It's a bit tedious to write this for every dialogue, so I set up the automation code to apply a pause interval after each response.</p>
+
+<p>This is done by inserting a little more code into OnTranslate:</p>
+<div id="BasicResponseA">
+<div class="tab">
+	<button class="tablinks defaultOpen" onclick="pickTab(event, 'YAYA')">YAYA</button>
+	<button class="tablinks" onclick="pickTab(event, 'Aosora')">Aosora</button>
+	<button class="tablinks" onclick="pickTab(event, 'Kawari')">Kawari</button>
+	<button class="tablinks" onclick="pickTab(event, 'Satori')">Satori</button>
+</div>
+
+<div class="tabcontent YAYA">
+<code><pre>
+OnTranslate
+{
+	InCommunicateConvo = 0
+	if reference1 == "communicate"; InCommunicateConvo = 1
+	
+	_talk = reference0
+	
+	_commupause = "\w8\w8"
+	_commutag = "\e:commuconvo>"
+	if _commutag _in_ _talk; _talk = REPLACE(_talk,_commutag,_commupause + _commutag,1)
+	
+	_talk
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Aosora">
+<code><pre>
+function OnTranslate
+{
+	InCommuConvo = 0;
+	if (Shiori.Reference[1] == "communicate") InCommuConvo = 1;
+	
+	local talkstr = Shiori.Reference[0];
+	
+	local CommuTag = "\e:commuconvo>";
+	if (talkstr.Contains("{CommuTag}"))
+	{
+		local CommuPause = "\w8\w8";
+		local split = talkstr.Split("{CommuTag}",1);
+		talkstr = split[0] + CommuPause + CommuTag + split[1];
+	}
+	
+	return talkstr;
+}
+</pre></code>
+</div>
+
+<div class="tabcontent Kawari">
+<code><pre>
+OnTranslate : $(
+	setstr InCommuConvo 0
+	if $[ $(Reference 1) == "communicate" ] $(setstr InCommuConvo 1);
+	
+	setstr @talk $(Reference 0);
+	
+	#CUSTOMIZE: ↓ Change this line if you want to adjust the pause after a dialogue is sent
+	setstr @CC.Pause "\w8\w8";
+	
+	setstr @CC.Tag "\e:commuconvo>";
+	
+	if $[ $(Reference 0) =~ "\e:commuconvo>" ] $(
+		setstr @talkstr $(sub ${@talk} "\e:commuconvo>" "\w8\w8\e:commuconvo>");
+	);
+	echo ${@talkstr};
+)
+</pre></code>
+</div>
+
+<div class="tabcontent Satori">
+<code><pre>
+＃The Satori version currently isn't working quite right, sorry! It does add the pauses, but also adds other unwanted tags. I'll try to fix it soon. If you know what's causing it to break, please tell me!
+＊OnTranslate
+＄CC,【タブ】 （バイト値、2）
+＄引数区切り追加【タブ】 （CC,）
+＃CUSTOMIZE: ↓ Change this line if you want to adjust the pause after a dialogue is sent
+＄CC.Pause【タブ】 \w8\w8
+（when、（compare、（Ｒ１）、communicate）、（set、InCommuConvo、1）、（set、InCommuConvo、0））φ
+（when、（count（CC,）（Ｒ０）（CC,）\e:commuconvo>）＞０、（replace_first（CC,）（Ｒ０）（CC,）\e（CC,）（CC.Pause）\e））
+＄引数区切り削除【タブ】 （CC,）
+＄CC.Pause【タブ】 
+</pre></code>
+</div>
+</div>
+
+<p>(Note: the Satori version currently isn't working quite right, sorry! It does add the pauses, but also adds other unwanted tags. I'll try to fix it soon. If you know what's causing it to break, please tell me!)</p>
+
+<p>This is set up to only add a pause when there is a conversation tag, and only add one for the first <code>\e</code> present in a dialogue, to avoid causing issues. It should otherwise stay out of the way.</p>
+
+
 <h4 id="sending_references_through_the_automation">Sending references through the automation</h4>
 <p>As mentioned in the prior section on sending references, sometimes you want to exchange some sort of information between ghosts so that you can use it as part of the dialogue, etc. However, there were two problems: the first is that the misalignment of references can be confusing and easy to forget about, and the second is that if you wanted to send some information but not use it immediately, you'd have to save that information or continually send it back and forth. The automation code neatly solves both of these problems.</p>
 
