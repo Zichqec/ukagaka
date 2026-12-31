@@ -31,6 +31,8 @@ OnSecondChange
 //This is just an example, since your ghost very likely has OnSurfaceRestore already.
 OnSurfaceRestore : nonoverlap
 {
+	SetSurfaceRestoreRand
+	
 	"\1\s[-1]\0\s[0]"
 	"\1\s[-1]\0\s[1]"
 	"\1\s[-1]\0\s[2]"

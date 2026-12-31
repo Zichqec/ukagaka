@@ -67,7 +67,7 @@ var item_details = [
 		name: "Idle between dialogues updated",
 		release: "2026-10-31",
 		dupeindex: "00",
-		latest: null,
+		latest: "2026-12-30",
 		page: "2026-10-31_idle_between_dialogues_updated.html",
 		blurb: "My code for <a href='../function/index.html#idle_between_dialogues'>idling between dialogues</a> has been updated. The original version is preserved here, as well as an Aosora version of the new code.",
 		tags: ["2026","October","Function","Update"],

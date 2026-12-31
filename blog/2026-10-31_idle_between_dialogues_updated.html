@@ -88,6 +88,7 @@ function OnSecondChange
 function OnSurfaceRestore
 {
 	TimeSinceLastTalk = Time.GetNowUnixEpoch();
+	SetSurfaceRestoreRand();
 	
 	return Random.Select([
 		"\1\s[-1]\s[0]",
@@ -101,7 +102,7 @@ function OnSurfaceRestore
 
 <p>Since I was writing this in Aosora, I had an additional hurdle, which is that Aosora doesn't have YAYA's built in <code>SHIORI3FW.TalkEndTime</code> variable. So, part of the code here is replicating the function of that. That's what the TimeSinceLastTalk variable is for. Thankfully, it's easy to recreate this with <code>OnSecondChange</code> since Reference3 in that event tells you if the ghost is currently able to send a script or not.</p>
 
-<p>After that, the basic idea is that any time the ghost loads or says a dialogue, we pick a number of seconds to wait before a random surface change should happen. Then, once the ghost has stopped talking for that amount of time, we run <code>OnSurfaceRestore</code> to make the pose change. By doing it this way, we can set a minimum and maximum on the amount of time between surface changes, and the exact number of seconds can be anything in-between! It's much more granular that way. You could also add special logic if you wanted, such as adjusting how often the surface is changed based on the ghost's current mode.</p>
+<p>After that, the basic idea is that whenever the ghost loads or runs <code>OnSurfaceRestore</code>, we pick a number of seconds to wait before a random surface change should happen. Then, once the ghost has been silent for that amount of time, we run <code>OnSurfaceRestore</code> to make the pose change. By doing it this way, we can set a minimum and maximum on the amount of time between surface changes, and the exact number of seconds can be anything in-between! It's much more granular that way. You could also add special logic if you wanted, such as adjusting how often the surface is changed based on the ghost's current mode.</p>
 
 <p>This implementation uses epoch, since that's generally a much easier way of working with time. However, if you wanted to convert this to a SHIORI that does not have epoch, I think you could do it by just creating a seconds counter in <code>OnSecondChange</code>.</p>
 
@@ -114,6 +115,10 @@ function OnSurfaceRestore
 <p>So, there you have it! One more wheel reinvented. Even though it's an overall simple function to add to a ghost, there are many different ways you could approach it, and I'm happy with the one I've settled on now.</p>
 
 <p>As an aside for anyone who's gotten this far (hello if you actually exist?), you might have noticed that I haven't posted much in a while. I've had a lot going on IRL and have been unwell, but once things are under control I anticipate becoming more active in ukagaka development again. For the moment though, I am trying to get some much needed rest!</p>
+
+<p>UPDATE 12/30/2026: I left out an important line in this code, oops! And I wrote the wrong words when I described it too. I have corrected both of these things now. With thanks to WhatAPhantasia who happened to use the code and commented on it, which prompted me to take a look at it and then notice the issue.</p>
+
+<p>This may be due another update later, since during testing I'm now noticing that the ghost I'm using to test is running <code>OnSurfaceRestore</code> automatically 30 seconds after every pose change. I don't remember that being an issue before (even though it entirely makes sense), but I'll look into it later to verify and see if I can come up with a good workaround if needed.</p>
 
 </article>
 
