@@ -2,7 +2,7 @@
 //Reason being that I think it will be easier over time to just keep adding entries to the top...
 
 var item_tags = [
-	["2021","2022","2023","2024","2025","2026"],
+	["2021","2022","2023","2024","2025","2026","2027"],
 	["January","February","March","April","May","June","July","August","September","October","November","December"],
 	["Ghost","Shell","Freeshell","Balloon","Template","Calendar skin","SAORI","Plugin","Tool","Guide","Function","Minigame","Free asset","Misc","Event"],
 	["New release","Update","Announcement","Website update","Dev musings"],
