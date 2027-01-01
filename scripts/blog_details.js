@@ -28,6 +28,15 @@ var item_details = [
 		// tags: [],
 	// },
 	{
+		name: "2026 development retrospective",
+		release: "2026-12-31",
+		dupeindex: "03",
+		latest: null,
+		page: "2026-12-31_development_retrospective.html",
+		blurb: "A retrospective on my development activities in 2026, including ghosts I released, some other notable releases, and life updates.",
+		tags: ["2026","December","Dev musings","Yearly summary"],
+	},
+	{
 		name: "KEEP FROZEN v1.1.7",
 		release: "2026-12-31",
 		dupeindex: "02",
