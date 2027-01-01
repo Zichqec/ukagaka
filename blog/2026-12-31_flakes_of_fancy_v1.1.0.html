@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zi's Ukagaka Space</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.ico">
+	<link rel="alternate" type="application/rss+xml" title="Zi's Ukagaka Space RSS Feed" href="https://ukagaka.zichqec.com/rss.xml">
+	
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Zi's Ukagaka Space">
+    <meta property="og:description" content="Zi's hub for ukagaka">
+    <meta property="og:url" content="https://ukagaka.zichqec.com/">
+    <meta property="og:image" content="https://ukagaka.zichqec.com/banner.png">
+</head>
+
+<body>
+<nav><div id="navbar" class="navbar"></div></nav>
+
+<div id="blognavtop"></div>
+
+<article id="postcontent">
+<p><a href="../ghost/flakes_of_fancy.html">Flakes of Fancy</a> has been updated to v1.1.0! At last, the long-awaited post-jam update with fixes and new features has arrived. Alongside this update there is an update for the separately downloadable shell <a href="../shell/pixel_flakes.html">Pixel flakes</a>, and also an update to the ghost <a href="../ghost/keep_frozen.html">KEEP FROZEN</a> which has some interactivity with this ghost.</p>
+
+<p>This update was a very long time in the making! The changelog is very long, so here is a shorter summary of the biggest changes:</p>
+
+<ul>
+	<li><p>Added a lot of new dialogue and a new mode.</p></li>
+	<li><p>Added a menu for clearing large amounts of snow instantly.</p></li>
+	<li><p>Added a stats menu.</p></li>
+	<li><p>Added a display selection menu for folks with multiple monitors.</p></li>
+	<li><p>Added a setting to change the snowdrift limit.</p></li>
+	<li><p>Added a snowdrift accumulation modifier so you can adjust how quickly snowdrifts build up.</p></li>
+	<li><p>Changed snowballs to use free alignment, making them stackable.</p></li>
+	<li><p>Snowflakes can now be caught by clicking or dragging them.</p></li>
+	<li><p>Rebalanced the amount of snowfall on each setting to improve performance.</p></li>
+	<li><p>Fixed the communication event and added documentation.</p></li>
+	<li><p>Overhauled the shell system for better performance, and added documentation.</p></li>
+	<li><p>Added communication responses to LOBO and Needle. Ensure Needle is up to date!</p></li>
+	<li><p>Added interactivity with KEEP FROZEN. Ensure both ghosts are up to date!</p></li>
+	<li><p>Several other small features and adjustments.</p></li>
+	<li><p>Many, many bug fixes.</p></li>
+</ul>
+
+<p>Quite the overhaul! I'm sorry to anyone who was interested in using the communication event and has had to wait all this time for me to fix it. I was hoping to complete this update much closer to when jam ended and unfortunately it did not happen. The good news is it should all be in working order now, and everything is now solidified and not in a temporary state, so I won't be making breaking changes at this point! (Unless I immediately spot a catastrophic error, but you know.)</p>
+
+<p>My apologies also to those who expressed interest in making shells and have had to wait. The good news is, with the updated shell format, making shells is much easier than it was before! I didn't make a template shell since I ran out of time, and there are 3 shells to reference as it is, but if anyone feels that a template shell would help them understand better please let me know and I'll see about putting one together.</p>
+
+<p>Anyway, there's a lot to see, so please do go try out the ghost! There are a few fiddly little issues that I wasn't able to fix, but I'm not sure if they will actually impact end users or not. If anything behaves strangely for you, please do report it and I'll investigate when I'm able.</p>
+
+<p>Now for the full changelog, but fair warning that this changelog contains spoilers for ghost content (insofar as there are spoilers for this ghost). If you haven't played with the ghost yet and want to discover how it works for yourself, I recommend not reading through this.</p>
+
+<p>Changelog:</p>
+
+<ul>
+	<li><p>Added a stats menu to track various things such as how much snow has fallen, how many snowdrifts have accumulated, etc. Some stats are invisible until you accumulate at least 1 point.</p></li>
+	<li><p>Added a clear snow menu, where snow can be instantly cleared (either all at once or by category).</p></li>
+	<li><p>Added a display selection menu, for environments with more than one monitor.</p></li>
+	<li><p>Added a snowdrift limit setting. Previously, the maximum amount was fixed to 25. Now various amounts are available, with a maximum of 50.</p></li>
+	<li><p>Added a snowdrift accumulation modifier, which allows you to make snowdrifts appear more or less often based on your preference.</p></li>
+	<li><p>Changed snowballs to free alignment, allowing them to be stacked.</p></li>
+	<li><p>Snowflakes can now be caught by clicking, double clicking, or dragging them.</p></li>
+	<li><p>Added more random dialogue.</p></li>
+	<li><p>Added hivemind state with special dialogue, including commentary for entering/exiting the hivemind state.</p></li>
+	<li><p>Rebalanced the amount of snowfall for each setting to improve performance.</p></li>
+	<li><p>Added documentation for the communication event.</p></li>
+	<li><p>Added documentation for how shells can be created.</p></li>
+	<li><p>Changed the format that shells use, greatly improving performance and reducing the amount of work involved to create shells. <strong>Any external shells (Pixel flakes) must also be updated in order to continue working properly.</strong></p></li>
+	<li><p>Added responses to KEEP FROZEN.</p></li>
+	<li><p>Added responses to LOBO.</p></li>
+	<li><p>Added responses to Needle. Needle must be v1.1.6 or above for this to function.</p></li>
+	<li><p>Added a limit of 100 total scopes (not counting snowflakes) to avoid SSP crashes. Snowdrifts, snowballs, and snowmen all share the same limit, so the total number of all three may never go over 100. Attempts to create new snowballs will fail, and new snowdrifts will not accumulate regardless of settings. While this attempts to avoid an SSP crash, it is based on the numbers I observed in my testing environment, and SSP may crash with a lower number of scopes in yours. Please use your own judgement and adjust the snowdrift limit accordingly to avoid trouble.</p></li>
+	<li><p>Added a special font for use in certain circumstances.</p></li>
+	<li><p>Added the hotkey R to repeat the previous dialogue.</p></li>
+	<li><p>Added right click menu links to various resources, including the ghost's review form.</p></li>
+	<li><p>Added QOL system responses for installation, updates, etc.</p></li>
+	<li><p>Added a version number display in the corner of the menu.</p></li>
+	<li><p>Fixed the external communication event not specifying a target and therefore being impossible to interact with.</p></li>
+	<li><p>Fixed the external communication event not outputting correct data for number of snowdrifts, snowballs, etc.</p></li>
+	<li><p>Fixed the external communication event having references in the wrong order.</p></li>
+	<li><p>Fixed an issue where changing the snow rate did not update the external communication event.</p></li>
+	<li><p>Fixed snowflakes not spawning if the talk rate was turned off.</p></li>
+	<li><p>Fixed an issue where minimizing the ghost would cause items to lose their unique behavior.</p></li>
+	<li><p>Fixed some menus being possible to accidentally close by clicking the balloon.</p></li>
+	<li><p>Snowman dialogue no longer breaks the menu.</p></li>
+	<li><p>Making/breaking items no longer breaks the menu.</p></li>
+	<li><p>Fixed issues with some of the balloons specified as standard having unusual behavior in the ghost due to how balloon tags were written.</p></li>
+	<li><p>Fixed items spawning offscreen, and snowmen spawning offset from where they should have based on the position of the snowballs they were made from.</p></li>
+	<li><p>Fixed an issue where the balloon would jump back to the top in some cases if the balloon was clicked while a menu was open.</p></li>
+	<li><p>Fixed dressup menus on snowdrifts in the Programmer art shell being visible.</p></li>
+	<li><p>Snowflakes that have finished falling now have their character windows cleaned up after a little while.</p></li>
+	<li><p>Fixed an issue where changing the amount of snow would sometimes cause the menu to close.</p></li>
+	<li><p>Fixed the Programmer art shell becoming unlocked early if a shell or other item was installed using this ghost.</p></li>
+	<li><p>Fixed the Programmer art shell becoming locked again any time the ghost loaded.</p></li>
+	<li><p>Formatting/wording tweaks.</p></li>
+	<li><p>Made the code much cleaner and organized and not a complete nightmare!</p></li>
+	<li><p>Updated to Aosora v1.0.10</p></li>
+</ul>
+</article>
+
+<div id="blognavbottom"></div>
+
+<footer><div id="footer" class="footer"></div></footer>
+
+<script src="../scripts/misc.js"></script>
+
+<script src="../scripts/navbar.js"></script>
+<script src="../scripts/footer.js"></script>
+<script>var item_details = null;</script>
+<script src="../scripts/blog_details.js"></script>
+<script src="../scripts/blog_page_maker.js"></script>
+<script src="../scripts/link_fix.js"></script>
+
+</body>
+</html>

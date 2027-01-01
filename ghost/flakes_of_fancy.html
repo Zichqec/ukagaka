@@ -78,6 +78,62 @@ let version_history = [
 		},
 	]
 },
+{
+	version: "1.1.0",
+	patches:
+	[
+		{
+			version: "1.1.0",
+			released: "2026-12-31",
+			blog_post: "../blog/2026-12-31_flakes_of_fancy_v1.1.0.html",
+			changelog:
+			[
+				"Added a stats menu to track various things such as how much snow has fallen, how many snowdrifts have accumulated, etc. Some stats are invisible until you accumulate at least 1 point.",
+				"Added a clear snow menu, where snow can be instantly cleared (either all at once or by category).",
+				"Added a display selection menu, for environments with more than one monitor.",
+				"Added a snowdrift limit setting. Previously, the maximum amount was fixed to 25. Now various amounts are available, with a maximum of 50.",
+				"Added a snowdrift accumulation modifier, which allows you to make snowdrifts appear more or less often based on your preference.",
+				"Changed snowballs to free alignment, allowing them to be stacked.",
+				"Snowflakes can now be caught by clicking, double clicking, or dragging them.",
+				"Added more random dialogue.",
+				"Added hivemind state with special dialogue, including commentary for entering/exiting the hivemind state.",
+				"Rebalanced the amount of snowfall for each setting to improve performance.",
+				"Added documentation for the communication event.",
+				"Added documentation for how shells can be created.",
+				"Changed the format that shells use, greatly improving performance and reducing the amount of work involved to create shells. <strong>Any external shells (Pixel flakes) must also be updated in order to continue working properly.</strong>",
+				"Added responses to KEEP FROZEN.",
+				"Added responses to LOBO.",
+				"Added responses to Needle. Needle must be v1.1.6 or above for this to function.",
+				"Added a limit of 100 total scopes (not counting snowflakes) to avoid SSP crashes. Snowdrifts, snowballs, and snowmen all share the same limit, so the total number of all three may never go over 100. Attempts to create new snowballs will fail, and new snowdrifts will not accumulate regardless of settings. While this attempts to avoid an SSP crash, it is based on the numbers I observed in my testing environment, and SSP may crash with a lower number of scopes in yours. Please use your own judgement and adjust the snowdrift limit accordingly to avoid trouble.",
+				"Added a special font for use in certain circumstances.",
+				"Added the hotkey R to repeat the previous dialogue.",
+				"Added right click menu links to various resources, including the ghost's review form.",
+				"Added QOL system responses for installation, updates, etc.",
+				"Added a version number display in the corner of the menu.",
+				"Fixed the external communication event not specifying a target and therefore being impossible to interact with.",
+				"Fixed the external communication event not outputting correct data for number of snowdrifts, snowballs, etc.",
+				"Fixed the external communication event having references in the wrong order.",
+				"Fixed an issue where changing the snow rate did not update the external communication event.",
+				"Fixed snowflakes not spawning if the talk rate was turned off.",
+				"Fixed an issue where minimizing the ghost would cause items to lose their unique behavior.",
+				"Fixed some menus being possible to accidentally close by clicking the balloon.",
+				"Snowman dialogue no longer breaks the menu.",
+				"Making/breaking items no longer breaks the menu.",
+				"Fixed issues with some of the balloons specified as standard having unusual behavior in the ghost due to how balloon tags were written.",
+				"Fixed items spawning offscreen, and snowmen spawning offset from where they should have based on the position of the snowballs they were made from.",
+				"Fixed an issue where the balloon would jump back to the top in some cases if the balloon was clicked while a menu was open.",
+				"Fixed dressup menus on snowdrifts in the Programmer art shell being visible.",
+				"Snowflakes that have finished falling now have their character windows cleaned up after a little while.",
+				"Fixed an issue where changing the amount of snow would sometimes cause the menu to close.",
+				"Fixed the Programmer art shell becoming unlocked early if a shell or other item was installed using this ghost.",
+				"Fixed the Programmer art shell becoming locked again any time the ghost loaded.",
+				"Formatting/wording tweaks.",
+				"Made the code much cleaner and organized and not a complete nightmare!",
+				"Updated to Aosora v1.0.10",
+			]
+		},
+	]
+},
 
 ]
 </script>

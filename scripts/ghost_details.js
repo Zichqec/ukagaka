@@ -80,6 +80,7 @@ var item_details = [
 		readmore:
 		[
 			{label: "Ukagaka Dream Team Wiki", url: "https://ukagakadreamteam.com/wiki/ghost/call_of_the_sea"},
+			{label: "Afterword", url: "https://earlduant.blog.fc2.com/blog-entry-876.html"},
 		],
 		blurb: "Call of the Sea is a ghost with a strong focus on storytelling. It isn't a desktop companion so much as a decoration that will play a series of stories. Just what's happening on the other side of the shell? That's for you to decide...",
 		tags: ["2023", "YAYA", "Includes my writing", "Includes my art", "Includes my code", "For event", "Ghost Masquerade", "Story", "Object"]
@@ -184,8 +185,8 @@ var item_details = [
 	{
 		name: "Flakes of Fancy",
 		release: "2026-06-20",
-		latest: null,
-		version: "v1.0.0",
+		latest: "2026-12-31",
+		version: "v1.1.0",
 		forevent: "Ghost Jam 2026",
 		collaborators:
 		[
@@ -383,8 +384,8 @@ var item_details = [
 	{
 		name: "KEEP FROZEN",
 		release: "2023-05-02",
-		latest: "2024-12-29",
-		version: "v1.1.6",
+		latest: "2026-12-31",
+		version: "v1.1.7",
 		forevent: "ゴーストマスカレード5",
 		collaborators:
 		[
@@ -397,6 +398,7 @@ var item_details = [
 		[
 			{label: "Ukagaka Dream Team Wiki", url: "https://ukagakadreamteam.com/wiki/ghost/keep_frozen"},
 			{label: "Galla's Ghosts", url: "https://gallathegalla.github.io/gtg-ghosts/ghosts/keep_frozen"},
+			{label: "Afterword", url: "https://earlduant.blog.fc2.com/blog-entry-876.html"},
 		],
 		blurb: "A simple ice cube, which will tell you about various things that are cold. Over time it will melt, and you can either freeze it to keep it alive, or you can let it melt and collect the items inside, and even display them on your desktop. Can you resist the urge to get the items inside? Not many do!",
 		tags: ["2023", "YAYA", "Collab", "Includes my writing", "Includes my art", "Includes my code", "For event", "Ghost Masquerade", "Idle chatter", "Object", "Minigames"] //It's a game, not a minigame, but...
@@ -508,7 +510,7 @@ var item_details = [
 	{
 		name: "Needle",
 		release: "2022-05-11",
-		latest: "2025-11-11",
+		latest: "2026-11-11",
 		version: "v1.1.6",
 		forevent: "Ghost Jam 2022",
 		collaborators:

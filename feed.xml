@@ -12,27 +12,6 @@
 		<link>https://ukagaka.zichqec.com/</link>
 	</image>
 	<item>
-		<title>Hoard of Shinies v1.0.7</title>
-		<link>https://ukagaka.zichqec.com/blog/2026-03-27_hoard_of_shinies_v1.0.7</link>
-		<guid>https://ukagaka.zichqec.com/blog/2026-03-27_hoard_of_shinies_v1.0.7</guid>
-		<pubDate>Fri, 27 Mar 2026 00:00:01 EST</pubDate>
-		<description>A minor update to &lt;a href='../ghost/hoard_of_shinies.html'&gt;Hoard of Shinies&lt;/a&gt; for its birthday, which adds a small amount of new content.</description>
-	</item>
-	<item>
-		<title>Update to Notepad++ tips to improve your ghost dev experience</title>
-		<link>https://ukagaka.zichqec.com/blog/2026-04-26_update_to_notepad_tips_to_improve_your_ghost_dev_experience</link>
-		<guid>https://ukagaka.zichqec.com/blog/2026-04-26_update_to_notepad_tips_to_improve_your_ghost_dev_experience</guid>
-		<pubDate>Sun, 26 Apr 2026 00:00:00 EST</pubDate>
-		<description>A small update to the guide &lt;a href='../guide/notepad_tips_to_improve_your_ghost_dev_experience.html'&gt;Notepad++ tips to improve your ghost dev experience&lt;/a&gt;, adjusting the description of column editing and adding more details about multi-editing.</description>
-	</item>
-	<item>
-		<title>Sweet Dreams v1.0.0</title>
-		<link>https://ukagaka.zichqec.com/blog/2026-05-16_sweet_dreams_v1.0.0</link>
-		<guid>https://ukagaka.zichqec.com/blog/2026-05-16_sweet_dreams_v1.0.0</guid>
-		<pubDate>Sat, 16 May 2026 00:00:00 EST</pubDate>
-		<description>Release of a new ghost: &lt;a href='../ghost/sweet_dreams.html'&gt;Sweet Dreams&lt;/a&gt;. An entry for &lt;a href='https://earlduant.blog.fc2.com/blog-entry-948.html'&gt;Ghost Masquerade 8&lt;/a&gt;, this ghost explores themes of protection and safety, while also offering non-judgemental sleep advice.</description>
-	</item>
-	<item>
 		<title>Guide: How to get X and Y coordinates quickly without changing programs</title>
 		<link>https://ukagaka.zichqec.com/blog/2026-05-24_how_to_get_x_and_y_coordinates_quickly_without_changing_programs_guide</link>
 		<guid>https://ukagaka.zichqec.com/blog/2026-05-24_how_to_get_x_and_y_coordinates_quickly_without_changing_programs_guide</guid>
@@ -185,6 +164,27 @@
 		<guid>https://ukagaka.zichqec.com/blog/2026-12-22_advent_calendar_back-and-forth_communication_guide</guid>
 		<pubDate>Tue, 22 Dec 2026 00:00:00 EST</pubDate>
 		<description>The guide &lt;a href='../guide/back-and-forth_communication.html'&gt;Back-and-forth communication&lt;/a&gt; has been published, a multi-SHIORI explanation of how communication conversations work, some tricks you can do, and some code you can use to improve the experience for the user and make it much easier to write as a dev.</description>
+	</item>
+	<item>
+		<title>Flakes of Fancy v1.1.0</title>
+		<link>https://ukagaka.zichqec.com/blog/2026-12-31_flakes_of_fancy_v1.1.0</link>
+		<guid>https://ukagaka.zichqec.com/blog/2026-12-31_flakes_of_fancy_v1.1.0</guid>
+		<pubDate>Thu, 31 Dec 2026 00:00:00 EST</pubDate>
+		<description>The ghost &lt;a href='../ghost/flakes_of_fancy.html'&gt;Flakes of Fancy&lt;/a&gt; has been updated to v1.1.0. This update overhauls the ghost, fixing many bugs, adding several new features, and improving performance and quality of life. It also includes documentation for the now functioning communication event, and for the new shell format used by the ghost.</description>
+	</item>
+	<item>
+		<title>Pixel Flakes v1.1.0</title>
+		<link>https://ukagaka.zichqec.com/blog/2026-12-31_pixel_flakes_v1.1.0</link>
+		<guid>https://ukagaka.zichqec.com/blog/2026-12-31_pixel_flakes_v1.1.0</guid>
+		<pubDate>Thu, 31 Dec 2026 00:00:01 EST</pubDate>
+		<description>The shell &lt;a href='../shell/pixel_flakes.html'&gt;Pixel flakes&lt;/a&gt; has updated to v1.1.0. This update makes the shell compatible with the new version of &lt;a href='../ghost/flakes_of_fancy.html'&gt;Flakes of Fancy&lt;/a&gt;, adjusts some of the art, and adds several new variants.</description>
+	</item>
+	<item>
+		<title>KEEP FROZEN v1.1.7</title>
+		<link>https://ukagaka.zichqec.com/blog/2026-12-31_keep_frozen_v1.1.7</link>
+		<guid>https://ukagaka.zichqec.com/blog/2026-12-31_keep_frozen_v1.1.7</guid>
+		<pubDate>Thu, 31 Dec 2026 00:00:02 EST</pubDate>
+		<description>The ghost &lt;a href='../ghost/keep_frozen.html'&gt;KEEP FROZEN&lt;/a&gt; has been updated to v1.1.7. This update adds a new batch of items and dialogue, and also adds interactivity with the ghost &lt;a href='../ghost/flakes_of_fancy.html'&gt;Flakes of Fancy&lt;/a&gt; as well as various quality of life improvements.</description>
 	</item>
 </channel>
 </rss>
