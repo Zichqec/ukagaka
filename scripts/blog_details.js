@@ -28,6 +28,15 @@ var item_details = [
 		// tags: [],
 	// },
 	{
+		name: "Tuxeedle v1.0.3",
+		release: "2027-01-01",
+		dupeindex: "00",
+		latest: null,
+		page: "2027-01-01_tuxeedle_v1.0.3.html",
+		blurb: "The shell <a href='../shell/tuxeedle'>Tuxeedle</a> has been updated to v1.0.3! A new color for the ring dressups has been added.",
+		tags: ["2027","January","Shell","Update"],
+	},
+	{
 		name: "2026 development retrospective",
 		release: "2026-12-31",
 		dupeindex: "03",
