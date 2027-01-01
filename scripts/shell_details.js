@@ -1062,7 +1062,7 @@ var shell_details = [
 			{label: "Ukagaka Dream Team Wiki", url: "https://ukagakadreamteam.com/wiki/shell/needle/tuxeedle"},
 		],
 		blurb: "A shell made to officiate and commemorate mine and Galla's dev-wedding!  If you know you know. Comes with some additional dressups!",
-		tags: ["2024","Needle","Digital","Flat color","Pixel brush","Lined","Dressups","Additional pieces"]
+		tags: ["2024","Needle","Digital","Flat color","Pixel brush","Lined","Dressups","Additional pieces","Color alts"]
 	},
 	{
 		name: "Twemoji",
